@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cold Call Co.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: goofy cartoon office comedy, first day on the phones
+   IDEA: a chunky toy-like call center you walk around in
+   PICTURE: the live 3D office, full screen, HUD chips docked on top
+   COLOUR+TYPE: mustard #ffc93c, teal #17b3a3, coral #ff6b57, ink outlines; Fredoka
+   LAYOUT: full-bleed 3D, HUD corners, bottom-sheet call panel, monitor-frame computer */
+:root{--ink:#1d1a2f;--mus:#ffc93c;--teal:#17b3a3;--coral:#ff6b57;--paper:#fff;--soft:#f3f1ff;--lcd:#c9f2d4;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1a2f;color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text;font:16px Fredoka,system-ui,sans-serif}
+button{font-family:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{font:600 16px Fredoka,system-ui,sans-serif;padding:9px 16px;min-height:44px;border:3px solid var(--ink);border-radius:14px;background:var(--mus);box-shadow:0 4px 0 var(--ink);cursor:pointer;color:var(--ink);white-space:nowrap}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.teal{background:var(--teal);color:#fff}.btn.coral{background:var(--coral);color:#fff}.btn.white{background:#fff}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.chip{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:5px 11px;font-weight:600}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(29,26,47,.6);z-index:30;padding:max(10px,env(safe-area-inset-top)) 10px 10px}
+.ov.on{display:flex}
+</style></head><body>
+
+<style>
+#stage{position:fixed;inset:0;touch-action:none}#stage canvas{display:block;width:100%;height:100%}
+#boot{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 30% 20%,rgba(255,201,60,.35),transparent 55%),linear-gradient(160deg,rgba(23,179,163,.82),rgba(29,26,47,.9))}
+.bootcard{width:min(460px,100%);background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:22px 22px 20px;text-align:center}
+.logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px}
+.logo svg{width:58px;height:58px;flex:none}
+h1{font-size:42px;line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
+.tag{margin:6px 0 16px;font-size:17px}
+.bootcard label{display:block;text-align:left;font-weight:600;margin:0 0 4px}
+.bootcard input{width:100%;padding:11px 12px;border:3px solid var(--ink);border-radius:12px;margin-bottom:14px}
+#startBtn{width:100%;font-size:20px;padding:12px}
+.chk{display:flex!important;align-items:center;gap:10px;font-weight:600;margin:-4px 0 14px;text-align:left;cursor:pointer}.chk input{width:22px!important;height:22px;margin:0!important;accent-color:var(--teal);flex:none}
+#bootStatus{font-size:14px;margin-top:12px;opacity:.75;min-height:20px}
+.feat{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 14px}
+.feat span{font-size:13px;font-weight:600;background:var(--soft);border:2px solid var(--ink);border-radius:999px;padding:2px 9px}
+.feat span.ok{background:#d6f7e6}.feat span.no{background:#ffe1dc;text-decoration:line-through;opacity:.7}
+</style>
+<div id="stage"></div><div id="alarm"></div>
+<div id="boot"><div class="bootcard">
+  <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#ffc93c" stroke="#1d1a2f" stroke-width="4"/><path d="M20 22c3-4 8-4 9 0l2 6c1 3-1 5-3 6 2 5 5 8 9 10 1-2 3-4 6-3l6 2c4 1 4 6 0 9-6 4-16 1-24-7S16 28 20 22z" fill="#ff6b57" stroke="#1d1a2f" stroke-width="3" stroke-linejoin="round"/></svg>
+  <h1>Cold Call Co.</h1></div>
+  <p class="tag">Your first day on the phones. Talk weird customers into buying ridiculous stuff, hit your quota, and build the office of your dreams.</p>
+  <div class="feat" id="feat"><span data-f="sample">AI callers</span><span data-f="voice">Caller voices</span><span data-f="mic">Microphone</span><span data-f="room">Multiplayer</span><span data-f="db">Cloud save</span></div>
+  <label for="nick">Your name on the floor</label>
+  <input id="nick" maxlength="16" placeholder="e.g. Smooth Talker" autocomplete="off">
+  <label class="chk"><input type="checkbox" id="hzBoot" checked> Workplace disasters (viruses, fire drills, pigeons…)</label>
+  <button class="btn" id="startBtn">Clock in</button>
+  <div id="bootStatus">Loading the office…</div>
+</div></div>
+<div id="webglErr" class="ov"><div class="bootcard"><h1 style="font-size:30px">3D not available</h1><p>This browser couldn't start WebGL. Try Chrome or Safari, and make sure hardware acceleration is on.</p></div></div>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10;padding:max(10px,env(safe-area-inset-top)) 10px 10px;display:none}
+body.playing #hud{display:block}
+.hl{position:absolute;left:10px;top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;width:min(250px,46vw)}
+.hr{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#money{font-size:28px;font-weight:700;line-height:1;padding:7px 12px;background:var(--mus)}
+#money.neg{background:var(--coral);color:#fff}
+.dayrow{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.qbar{height:12px;border:2px solid var(--ink);border-radius:999px;background:var(--soft);overflow:hidden;margin-top:5px}
+.qbar i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+.qtxt{font-size:13px;font-weight:500;margin-top:2px}
+#pauseBtn{pointer-events:auto;width:48px;height:48px;padding:0;display:grid;place-items:center}
+#rank{font-size:14px}#online{font-size:13px}
+#boost{font-size:13px;background:#ffe9a8;display:none}
+#cross{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px rgba(29,26,47,.6)}
+#cross.hot{background:var(--mus);transform:scale(1.4)}
+#prompt{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);display:none;font-size:15px;white-space:nowrap}
+#prompt kbd{background:var(--ink);color:#fff;border-radius:6px;padding:0 6px;margin-right:6px;font-family:inherit}
+#toasts{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;width:min(420px,92vw)}
+.toast{animation:pop .25s ease-out;text-align:center;font-size:15px}
+.toast.good{background:#d6f7e6}.toast.bad{background:#ffe1dc}
+@keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+#tut{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:min(380px,calc(100vw - 2*min(250px,46vw) - 50px));min-width:200px;display:none;pointer-events:auto;font-size:14px;font-weight:500;background:#fff8d6}
+#tut b{display:block;font-size:12px;color:var(--teal);font-weight:700}
+#tut .row{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}
+#tut .btn{min-height:34px;padding:3px 10px;font-size:13px;box-shadow:0 3px 0 var(--ink)}
+#ring{position:absolute;left:50%;top:38%;transform:translateX(-50%);display:none;pointer-events:auto;background:var(--coral);color:#fff;align-items:center;gap:10px;animation:wob .7s infinite alternate}
+#ring.on{display:flex}
+#hz{position:absolute;left:50%;top:calc(38% - 64px);transform:translateX(-50%);display:none;background:#1d1a2f;color:#ffc93c;text-align:center;font-size:15px;max-width:92vw}#hz.on{display:block}
+#alarm{position:fixed;inset:0;pointer-events:none;z-index:9;box-shadow:inset 0 0 120px 30px rgba(255,40,40,.55);display:none;animation:blink .8s infinite}#alarm.on{display:block}
+#virus{position:absolute;inset:0;z-index:5;display:none}#virus.on{display:block}.popup{position:absolute;width:min(230px,70%);background:#fff;border:3px solid #1d1a2f;border-radius:10px;box-shadow:0 5px 0 #1d1a2f;font-size:14px;overflow:hidden}.popup .bar{background:#ff6b57;color:#fff;font-weight:700;display:flex;justify-content:space-between;align-items:center;padding:3px 3px 3px 8px}.popup .bar button{width:34px;height:34px;border:2px solid #1d1a2f;border-radius:8px;background:#fff;font-weight:700;cursor:pointer}.popup p{margin:0;padding:10px}
+#snoop{display:none;padding:8px 14px;border-bottom:3px solid var(--ink);background:#1d1a2f;color:#9cf2c7;font-weight:600}#snoop.on{display:block}.sn-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.sn-g .btn{min-height:42px;padding:4px;font-size:18px;box-shadow:0 3px 0 var(--ink)}
+.pnt{display:grid;gap:8px}.pnt canvas{width:100%;max-width:520px;aspect-ratio:8/5;background:#fff;border:3px solid var(--ink);border-radius:10px;touch-action:none;cursor:crosshair}.pnt .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sw{width:36px;height:36px;border-radius:50%;border:3px solid var(--ink);cursor:pointer}.sw.on{outline:3px solid var(--teal);outline-offset:2px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.photos figure{margin:0;background:#fff;border:3px solid var(--ink);border-radius:10px;overflow:hidden}.photos img{display:block;width:100%}.photos figcaption{padding:4px 8px;font-size:13px}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.ach div{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;opacity:.5}.ach div.got{opacity:1;background:#fff3c4}.ach b{display:block}
+.lab input,.lab textarea{width:100%;padding:9px;border:3px solid var(--ink);border-radius:10px;margin:2px 0 8px;font-family:inherit}
+@keyframes wob{from{box-shadow:0 4px 0 var(--ink),0 0 0 0 rgba(255,107,87,.6)}to{box-shadow:0 4px 0 var(--ink),0 0 0 12px rgba(255,107,87,0)}}
+#answerBtn{min-height:40px;padding:4px 12px}
+@media (max-width:640px){#money{font-size:22px}#tut{top:auto;bottom:150px;width:min(360px,92vw)}#toasts{bottom:auto;top:calc(50% + 50px)}}
+</style>
+<div id="hud">
+  <div class="hl">
+    <div class="chip" id="money">$100</div>
+    <div class="chip"><div class="dayrow"><span id="day">Day 1</span><span id="clock">9:00 AM</span></div>
+      <div class="qbar"><i id="qfill"></i></div><div class="qtxt" id="qtxt">$0 / $150 quota</div></div>
+    <div class="chip" id="boost">Espresso rush +25%</div>
+  </div>
+  <div class="hr">
+    <button class="btn white" id="pauseBtn" aria-label="Pause menu"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5" fill="#1d1a2f"/><rect x="12" y="2" width="5" height="16" rx="1.5" fill="#1d1a2f"/></svg></button>
+    <div class="chip" id="rank">Trainee</div>
+    <div class="chip" id="online">Solo shift</div>
+    <button class="btn white" id="waveBtn" style="pointer-events:auto;min-height:38px;padding:3px 12px;font-size:14px">Wave</button>
+  </div>
+  <div id="cross"></div>
+  <div class="chip" id="prompt"></div>
+  <div class="chip" id="tut"><b id="tutStep">TRAINING 1/5</b><span id="tutTxt"></span><div class="row"><button class="btn white" id="tutSkip">Skip training</button><button class="btn" id="tutOk" style="display:none">Got it</button></div></div>
+  <div class="chip" id="hz"></div>
+  <div class="chip" id="ring"><span id="ringTxt">Phone ringing at your desk!</span><button class="btn" id="answerBtn">Pick up</button><button class="btn white" id="ignoreBtn" style="min-height:40px;padding:4px 10px">Ignore</button></div>
+  <div id="toasts"></div>
+</div>
+
+<style>
+#touch{display:none}
+body.touch.playing #touch{display:block}
+#joy{position:fixed;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.22);border:3px solid rgba(255,255,255,.7);z-index:11;pointer-events:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--mus);border:3px solid var(--ink)}
+#useBtn{position:fixed;right:22px;bottom:calc(30px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;z-index:11;font-size:18px;padding:0;line-height:1.05}
+#useBtn.hot{background:var(--teal);color:#fff}
+#lookHint{position:fixed;right:24px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:11;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 2px #000;pointer-events:none}
+</style>
+<div id="touch"><div id="joy"><div id="joyKnob"></div></div><button class="btn" id="useBtn">USE</button><div id="lookHint">drag here to look</div></div>
+
+<style>
+.pc{width:min(1000px,100%);height:min(660px,100%);background:#3a3470;border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:12px;display:flex;flex-direction:column;gap:8px}
+.pctop{display:flex;align-items:center;gap:10px;color:#fff;font-weight:600}
+.pctop .os{background:var(--mus);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:1px 8px}
+.pctop .sp{flex:1}
+#pcClose{min-height:40px;padding:4px 12px}
+.scr{flex:1;background:#eef7ff;border:3px solid var(--ink);border-radius:12px;display:grid;grid-template-columns:150px minmax(0,1fr);overflow:hidden}
+#pcTabs{background:#dfe9ff;border-right:3px solid var(--ink);display:flex;flex-direction:column;padding:8px;gap:6px;overflow:auto}
+#pcTabs button{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:8px 10px;text-align:left;font-weight:600;font-size:15px;cursor:pointer;min-height:42px;display:flex;align-items:center;gap:8px}
+#pcTabs button i{width:12px;height:12px;border-radius:3px;border:2px solid var(--ink);flex:none}
+#pcTabs button.on{background:var(--mus)}
+#pcBody{overflow:auto;padding:16px;-webkit-user-select:text;user-select:text;touch-action:pan-y}
+#pcBody h2{margin:0 0 10px;font-size:26px;line-height:1.1}
+#pcBody h3{margin:16px 0 8px;font-size:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.card .big{font-size:28px;font-weight:700;line-height:1}
+.card .lbl{font-size:13px;font-weight:600;opacity:.7}
+.card p{margin:0;font-size:14px}
+.card .btn{margin-top:auto}
+.card.owned{background:#d6f7e6}
+.pill{display:inline-block;font-size:12px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:0 8px;background:var(--soft)}
+.pill.prem{background:#ffd1f0}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:3px solid var(--ink);border-radius:12px;overflow:hidden}
+th,td{padding:7px 9px;border-bottom:2px solid #e3e0f5;text-align:left}th{background:#dfe9ff}
+td.num{text-align:right;white-space:nowrap}
+.res-sale{color:#0c8a5b;font-weight:700}.res-bad{color:#c2412d;font-weight:700}
+.lead{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px;display:grid;gap:8px}
+.lead .pname{font-size:26px;font-weight:700;line-height:1.1}
+.lb li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:2px dashed #ddd}
+.lb ol{margin:0;padding-left:22px}
+.muted{opacity:.7;font-size:14px}
+@media (max-width:640px){.scr{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}#pcTabs{flex-direction:row;border-right:0;border-bottom:3px solid var(--ink);overflow-x:auto}#pcTabs button{flex:none;font-size:14px}#pcBody{padding:12px}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:2px solid #e3e0f5}.stack td{display:flow-root;border:0;padding:2px 8px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:600;opacity:.6}}
+</style>
+<div class="ov" id="pc"><div class="pc">
+  <div class="pctop"><span class="os">DialOS 3.1</span><span id="pcUser"></span><span class="sp"></span><span id="pcClock">9:00 AM</span><button class="btn white" id="pcClose">Close</button></div>
+  <div class="scr" style="position:relative"><nav id="pcTabs"></nav><div id="pcBody"></div><div id="virus"></div></div>
+</div></div>
+
+<style>
+.call{width:min(580px,100%);max-height:100%;background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);display:flex;flex-direction:column;overflow:hidden}
+.lcd{background:var(--lcd);border-bottom:4px solid var(--ink);padding:10px 14px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center}
+#face{width:64px;height:64px}
+#callName{font-size:20px;font-weight:700;line-height:1.1}
+.cstat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:1px 9px;margin-top:4px}.cstat i{width:9px;height:9px;border-radius:50%;background:#3fae5a;animation:blink 1s infinite}
+.aierr{align-self:stretch;background:#ffe1dc;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font-size:14px}.aierr .row{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.aierr .btn{min-height:38px;padding:3px 12px;font-size:14px;box-shadow:0 3px 0 var(--ink)}
+#callMeta{font-size:13px;opacity:.8}
+#callTimer{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--ink);color:var(--lcd);border-radius:10px;padding:2px 10px}
+#callTimer.low{color:#ff9d8f}
+.prod{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;padding:7px 14px;background:#fff6d8;border-bottom:3px solid var(--ink);font-size:14px;font-weight:600}
+#stages{padding:8px 14px;border-bottom:3px solid var(--ink);background:#f6fbff;display:grid;gap:6px}.stg{display:flex;gap:4px}.stg span{flex:1;text-align:center;font-size:12px;font-weight:700;border:2px solid var(--ink);border-radius:99px;padding:2px 4px;background:#fff;opacity:.5}.stg span.on{opacity:1;background:var(--mus)}.stg span.done{opacity:1;background:#d6f7e6}
+.stgrow{display:flex;gap:8px;align-items:center}.stgrow label{font-size:13px;font-weight:700}.stgrow select{flex:1;min-width:0;font:600 14px Fredoka,sans-serif;padding:7px;border:2px solid var(--ink);border-radius:10px;background:#fff}.stgrow .btn{min-height:38px;padding:3px 12px;font-size:14px;box-shadow:0 3px 0 var(--ink)}
+.trust{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:12px;font-weight:700}#trustBar{background:#8e7cff}
+#orderBox{display:none;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}#orderBox.on{display:flex}#orderBox input{width:90px;padding:7px;border:2px solid var(--ink);border-radius:10px}#orderBox .btn{min-height:38px;padding:3px 12px;font-size:14px;box-shadow:0 3px 0 var(--ink)}
+#meters{display:none;gap:10px;padding:6px 14px;border-bottom:3px solid var(--ink);font-size:12px;font-weight:600}
+#meters.on{display:grid;grid-template-columns:1fr 1fr}
+.mbar{height:10px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:var(--soft)}
+.mbar i{display:block;height:100%;transition:width .4s}
+#susBar{background:var(--coral)}#intBar{background:var(--teal)}
+#transcript{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:150px;touch-action:pan-y;-webkit-user-select:text;user-select:text}
+.msg{max-width:85%;padding:8px 12px;border:2px solid var(--ink);border-radius:14px;font-size:15px}
+.msg.them{align-self:flex-start;background:#eef7ff;border-bottom-left-radius:4px}
+.msg.you{align-self:flex-end;background:var(--mus);border-bottom-right-radius:4px}
+.msg.coach{align-self:center;background:#e9ffe9;font-size:14px;border-style:dashed}
+.msg.sys{align-self:center;background:transparent;border:0;font-size:13px;opacity:.7;text-align:center}
+.dots{align-self:flex-start;font-weight:700;letter-spacing:3px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.ctrl{border-top:3px solid var(--ink);padding:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+#micBtn{width:56px;height:56px;border-radius:50%;padding:0;display:grid;place-items:center}
+#micBtn.live{background:var(--coral);animation:wob2 .8s infinite alternate}
+@keyframes wob2{to{box-shadow:0 4px 0 var(--ink),0 0 0 8px rgba(255,107,87,.3)}}
+#callInput{width:100%;padding:11px 12px;border:3px solid var(--ink);border-radius:12px}
+.ctrl2{display:flex;gap:8px;padding:0 10px 10px;justify-content:space-between;flex-wrap:wrap}
+#callEnd{display:none;padding:14px;border-top:3px solid var(--ink);text-align:center;background:#fff8d6}
+#callEnd.on{display:block}
+#endTitle{font-size:28px;font-weight:700;line-height:1.1}
+#micNote{font-size:12px;padding:0 12px 8px;opacity:.75;text-align:center}
+</style>
+<div class="ov" id="call"><div class="call">
+  <div class="lcd"><svg id="face" viewBox="0 0 64 64"></svg><div><div id="callName">Caller</div><div id="callMeta"></div><div id="callStatus" class="cstat"><i></i><span>Connecting…</span></div></div><div id="callTimer">0:00</div></div>
+  <div class="prod"><span id="callProd">Wallet: ???</span><span id="callPrice"></span><button class="btn white" id="snoopBtn" style="min-height:32px;padding:1px 10px;font-size:14px;box-shadow:0 3px 0 var(--ink)">Snoop</button></div><div id="snoop"></div>
+  <div id="stages"><div class="stg"><span data-s="rapport">1 · Get to know them</span><span data-s="pitch">2 · Pitch</span><span data-s="close">3 · Close</span></div>
+  <div class="stgrow"><label for="prodSel">Selling</label><select id="prodSel"></select><button class="btn" id="stageBtn">Start pitch</button></div>
+  <div class="trust"><span>Trust</span><div class="mbar"><i id="trustBar"></i></div><b id="trustNum">10</b></div>
+  <div id="orderBox"><b>Order form:</b> <span id="orderProd"></span> for $<input id="orderPrice" type="number" min="1" inputmode="numeric"><button class="btn teal" id="orderSend">Send order</button></div></div>
+  <div id="meters"><div>Suspicion<div class="mbar"><i id="susBar"></i></div></div><div>Interest<div class="mbar"><i id="intBar"></i></div></div></div>
+  <div id="transcript" aria-live="polite"></div>
+  <div class="ctrl" id="ctrl">
+    <button class="btn" id="micBtn" aria-label="Talk with microphone"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill="#1d1a2f"/><path d="M5 11a7 7 0 0014 0M12 18v4M8 22h8" stroke="#1d1a2f" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button>
+    <input id="callInput" placeholder="Say something to the caller…" maxlength="400" enterkeyhint="send" autocomplete="off">
+    <button class="btn teal" id="sendBtn">Send</button>
+  </div>
+  <div id="micNote"></div>
+  <div class="ctrl2" id="ctrl2"><button class="btn white" id="tipBtn" style="display:none">Coach tip</button><button class="btn white" id="muteVoice">Voice on</button><button class="btn coral" id="hangBtn">Hang up</button></div>
+  <div id="callEnd"><div id="endTitle">SOLD!</div><p id="endSub"></p><button class="btn" id="callDone">Back to work</button></div>
+</div></div>
+
+<style>
+.panel{width:min(460px,100%);max-height:100%;overflow:auto;background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:20px;touch-action:pan-y}
+.panel h2{margin:0 0 12px;font-size:30px;line-height:1.05}
+.panel .stack2{display:flex;flex-direction:column;gap:10px}
+.panel .rowx{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:2px dashed #ddd;font-weight:500}
+.panel input[type=range]{width:150px;accent-color:var(--teal)}
+.sumline{display:flex;justify-content:space-between;padding:7px 0;border-bottom:2px dashed #ddd;font-weight:500}
+.sumline b{white-space:nowrap}
+.help{font-size:14px;line-height:1.5;background:var(--soft);border-radius:12px;padding:10px 12px}
+</style>
+<div class="ov" id="pause"><div class="panel">
+  <h2>Break time</h2>
+  <div class="stack2">
+    <button class="btn" id="resumeBtn">Back to work</button>
+    <div class="rowx">Sound effects <button class="btn white" id="sndToggle">On</button></div>
+    <div class="rowx">Caller voices <button class="btn white" id="voiceToggle">On</button></div>
+    <div class="rowx">Workplace disasters <button class="btn white" id="hzToggle">On</button></div>
+    <div class="rowx"><label for="sens">Look speed</label><input type="range" id="sens" min="0.4" max="2.2" step="0.1"></div>
+    <div class="help" id="helpTxt"></div>
+    <div class="help" id="codeBox"><b>Your save code</b><div id="codeTxt" style="font-size:20px;font-weight:700;letter-spacing:1px;-webkit-user-select:text;user-select:text"></div>Enter it on another phone or computer to load your progress there.<div style="display:flex;gap:8px;margin-top:8px"><input id="codeIn" placeholder="XXXXX-XXXXX-XXXXX" maxlength="17" autocomplete="off" style="flex:1;padding:9px;border:3px solid var(--ink);border-radius:10px;text-transform:uppercase"><button class="btn white" id="codeLoad">Load</button></div><div id="codeMsg" style="font-size:13px;margin-top:6px"></div><button class="btn white" id="codeCopy" style="margin-top:8px">Copy my code</button></div>
+    <button class="btn white" id="snapBtn">Take a photo of the office</button>
+    <div class="help" id="officeBox"><b>Office:</b> <span id="officeNow"></span><div style="display:flex;gap:8px;margin-top:8px"><input id="officeIn" placeholder="Private office code" maxlength="20" autocomplete="off" style="flex:1;padding:9px;border:3px solid var(--ink);border-radius:10px"><button class="btn white" id="officeJoin">Join</button></div><button class="btn white" id="officePublic" style="margin-top:8px">Go to the public office</button><div style="font-size:13px;margin-top:6px">Friends who type the same code join your private office.</div></div>
+    <button class="btn coral" id="resetBtn">Reset all progress</button>
+    <div id="resetConfirm" style="display:none" class="help">This wipes your cash, upgrades and day. Sure? <div style="display:flex;gap:8px;margin-top:8px"><button class="btn coral" id="resetYes">Yes, reset</button><button class="btn white" id="resetNo">Keep it</button></div></div>
+  </div>
+</div></div>
+
+<style>
+.bossbox{width:min(580px,100%);max-height:100%;overflow:auto;background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:16px;display:flex;flex-direction:column;gap:12px;touch-action:pan-y}
+.bossbox h2{margin:0;font-size:26px;line-height:1.05;text-align:center}
+.bossbox h2 small{display:block;font-size:14px;font-weight:600;color:var(--coral)}
+.bossTop{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center}
+#bossSvg{width:110px;height:120px;animation:bob 1.6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-4px) rotate(-2deg)}}
+#bossSvg .mouth{transform-origin:60px 80px}
+#bossSvg.talk .mouth{animation:talk .16s infinite alternate}
+@keyframes talk{from{transform:scaleY(.3)}to{transform:scaleY(1.4)}}
+.bubble{position:relative;background:#fff8d6;border:3px solid var(--ink);border-radius:16px;padding:10px 12px;font-size:16px;font-weight:500;min-height:60px}
+.bubble::before{content:"";position:absolute;left:-12px;top:24px;border:9px solid transparent;border-right-color:var(--ink)}
+.award{background:var(--mus);border:3px solid var(--ink);border-radius:18px;padding:14px 16px;position:relative;animation:pop .35s ease-out}
+.award .rank{position:absolute;top:-14px;left:-8px;background:var(--coral);color:#fff;border:3px solid var(--ink);border-radius:999px;font-weight:700;padding:2px 12px;font-size:18px}
+.award .quote{font-size:21px;font-weight:700;line-height:1.2;margin:8px 0 6px;-webkit-user-select:text;user-select:text}
+.award .who{margin:0;font-size:14px;font-weight:600}
+.bossBtns{display:flex;justify-content:space-between;gap:8px}
+</style>
+<div class="ov" id="boss"><div class="bossbox">
+  <h2><small>END OF SHIFT</small>Worst Lines of the Day</h2><div id="bossPerf" style="text-align:center;font-weight:600;font-size:15px"></div>
+  <div class="bossTop"><svg id="bossSvg" viewBox="0 0 120 130" aria-label="Mr. Bigsby, the boss">
+    <rect x="20" y="90" width="80" height="40" rx="18" fill="#3d3f63" stroke="#1d1a2f" stroke-width="3"/>
+    <path d="M50 92l10 8 10-8" fill="#fff" stroke="#1d1a2f" stroke-width="2.5"/>
+    <path d="M60 99l-6 9 6 20 6-20z" fill="#ff6b57" stroke="#1d1a2f" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="24" cy="58" r="7" fill="#f2b8a0" stroke="#1d1a2f" stroke-width="3"/><circle cx="96" cy="58" r="7" fill="#f2b8a0" stroke="#1d1a2f" stroke-width="3"/>
+    <circle cx="60" cy="56" r="36" fill="#f2b8a0" stroke="#1d1a2f" stroke-width="3"/>
+    <path d="M36 34q24-20 50-2M42 28q22-12 40 0" stroke="#1d1a2f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="44" cy="68" r="6" fill="#ff8f8f" opacity=".6"/><circle cx="76" cy="68" r="6" fill="#ff8f8f" opacity=".6"/>
+    <circle cx="47" cy="52" r="9" fill="#fff" stroke="#1d1a2f" stroke-width="3"/><circle cx="73" cy="52" r="9" fill="#fff" stroke="#1d1a2f" stroke-width="3"/><path d="M56 52h8" stroke="#1d1a2f" stroke-width="3"/>
+    <circle cx="48" cy="53" r="3" fill="#1d1a2f"/><circle cx="72" cy="53" r="3" fill="#1d1a2f"/>
+    <path d="M38 42l14 3M82 42l-14 3" stroke="#1d1a2f" stroke-width="3.5" stroke-linecap="round"/>
+    <ellipse class="mouth" cx="60" cy="80" rx="8" ry="5" fill="#7a2a2a" stroke="#1d1a2f" stroke-width="2"/>
+    <path d="M38 72q11-9 22-2q11-7 22 2q-6 6-22 3q-16 3-22-3z" fill="#5a3214" stroke="#1d1a2f" stroke-width="2.5" stroke-linejoin="round"/>
+  </svg><div class="bubble" id="bossSay"></div></div>
+  <div id="bossCard"></div>
+  <div class="bossBtns"><button class="btn white" id="bossSkip">Skip</button><button class="btn" id="bossNext">Next</button></div>
+</div></div>
+<div class="ov" id="summary"><div class="panel"><h2 id="sumTitle">Day 1 wrapped</h2><div id="sumBody"></div><button class="btn" id="nextDayBtn" style="width:100%;margin-top:14px">Start next day</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+/* ================= utilities ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a), rint=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const now=()=>performance.now();
+const TOUCH=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches);
+if(TOUCH) document.body.classList.add('touch');
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+
+/* ================= game data ================= */
+const DAY_LEN=780, HOUR=DAY_LEN/8;
+const PRODUCTS=[
+['Self-Folding Socks',49,'They fold themselves overnight. Mostly into little sock origami swans.'],
+['One Acre of Moon Real Estate',199,'Prime lunar land, crater views, zero neighbors, deed printed on fancy paper.'],
+["Extended Warranty for Your Toaster's Feelings",35,'Covers emotional damage from burnt bagels for 3 full years.'],
+['Artisanal Bottled Air from Ohio',25,'Hand-captured at dawn in a cornfield. Notes of hay and optimism.'],
+['Cloud Storage (an actual jar for clouds)',60,'A glass jar with a lid. Clouds sold separately.'],
+['Pet Rock Insurance',40,'Full coverage against chips, cracks, and existential dread.'],
+['Glow-in-the-Dark Sunscreen',30,'SPF 30 and you can find yourself at night.'],
+['Time-Share on a Submarine',250,'One week a year under the sea. Bring snacks, there are no windows.'],
+['Premium Silence (3-month subscription)',45,'Delivered monthly in a sealed box. Do not open, it gets out.'],
+['Left-Handed Spaghetti',20,'Twirls counter-clockwise. Finally, pasta for the rest of us.'],
+['Personal Weather Forecasts by a Guy Named Gary',55,'Gary looks out his window and texts you. Accuracy: Gary.'],
+['Inflatable Dartboard',28,'Hours of fun, about four seconds at a time.'],
+['Haunted Doorbell',75,'Rings by itself at 3 AM. Includes a free ghost (unverified).'],
+['Bluetooth Smart Spoon',90,'Tracks every bite and sends you gentle disappointment notifications.'],
+['Lifetime Supply of One Grape',15,'One grape. For life. Very well preserved.'],
+['Emotional Support Cactus',38,'Gives the best hugs you will ever regret.'],
+['Noise-Cancelling Earmuffs for Dogs',65,'For dogs who are tired of hearing about walks they never get.'],
+['Gold-Plated Ice Cubes',120,'They do not melt. They also do not cool anything.'],
+['Signed Vintage Air Guitar',150,'Autographed by a famous musician (the signature is also invisible).'],
+['Decaf Energy Drink',22,'All of the taste, none of the point.'],
+['Umbrella for Your Umbrella',33,'Keeps your umbrella dry. Peace of mind, squared.'],
+['Waterproof Tea Bags',18,'Never soggy again. Tea flavor not guaranteed.']];
+const PREMIUM=[
+['Blow-Up Private Island',420,'Inflatable paradise. Palm tree included, pump not included.'],
+['Pyramid (Some Assembly Required)',650,'2.3 million blocks, one allen key, lifetime of glory.'],
+['Retired Racehorse Named Lightning',520,'Very slow. Very kind. Answers to Lightning, eventually.'],
+['Your Name on a Small Star',380,'A real-ish star, officially registered in our very official notebook.']];
+const SCHEMES=[[1,'Moon Customs','Their fridge magnets were secretly imported from the Moon. Customs fees are due.'],[1,'Sock Council','Their left sock was elected to the Sock Council and needs campaign money.'],[1,'Wi-Fi Flu','Their Wi-Fi caught a cold and needs premium soup delivered by drone.'],[2,'Shadow Rent','Their shadow has lived with them rent-free for years. Time to settle up.'],[2,'Houseplant Lawsuit','Their houseplant is suing them for emotional neglect.'],[3,'Leaky Cloud','Their cloud storage is literally raining. An emergency plumber is required.'],[3,'Haunted Toaster','Their toaster is haunted. Exorcism packages start at a very fair price.'],[4,'Goose Protection','A goose saw something it shouldn\u2019t have and needs a new identity.'],[4,'Time Ticket','They parked in 1987 and the parking ticket only just arrived.'],[5,'Dragon Insurance','Their dragon insurance lapsed, which is very risky in this economy.'],[6,'Pigeon Union','The pigeons outside their window unionized and dues are owed.'],[7,'Gravity Trial','Their free trial of gravity ends tonight.'],[8,'Royal Bloodline','They are 1/900th royalty and the crown needs a small polishing fee.']];
+const SECRETS=['is secretly terrified of geese','has a pet iguana named Kevin','once lost a staring contest to a fish','keeps a ranked list of every sandwich they have ever eaten','is the regional champion of competitive napping','still keeps their baby teeth in a jar labeled "my children"','talks to their car, which is named Doug','has pretended to know how to whistle for 30 years','was banned from a petting zoo and the goats know why','believes their microwave judges them','has a framed photo of a celebrity they have never met','cries at every cereal commercial','is in a long-running feud with a neighbor\u2019s cat','owns 47 identical sweaters'];
+const PAY=[{id:'piggy',name:'Piggy Bank Pickup',cost:0,rate:0.7,desc:'A guy on a scooter collects coins from their piggy bank and keeps 30% as a tip.'},{id:'goose',name:'Golden Goose Wire',cost:100,rate:1,desc:'A trained golden goose flies the whole payment straight to the office.'},{id:'moon',name:'Moon Bank Teleporter',cost:400,rate:1.25,desc:'Money beams down from the Moon Bank with 25% bonus moon interest.'}];
+const ACH=[['first','First Score','Get a caller to pay you.'],['whale','Whale Watcher','Get $300 or more from one call.'],['quota','Quota Crusher','Hit your daily quota.'],['survivor','Survivor','Reach day 5 in one run.'],['hacker','Snoop Dogged','Snoop a caller\u2019s secrets.'],['baiter','Bait Detector','Hang up on a scambaiter before they get you.'],['antivirus','Antivirus','Close every pop-up during a virus.'],['drill','Fire Marshal','Make it to reception during a fire drill.'],['pigeon','Pigeon Wrangler','Shoo the office pigeon.'],['inspect','Model Employee','Be at your desk for a surprise inspection.'],['worst','Hall of Shame','Get one of your lines into the Worst Lines awards.'],['fired','You\u2019re Fired!','Get fired by Mr. Bigsby.'],['picasso','Office Picasso','Hang a painting at your desk.'],['photo','Paparazzi','Take a photo of the office.'],['scientist','Mad Scientist','Create a custom caller.'],['hr','HR Nightmare','Get 3 complaints.'],['banker','Best Friends Forever','Close a sale after building 80+ trust.']];
+const ARCH=[
+{k:'friendly',d:'warm, chatty and easily charmed, but bored by jargon',s:15},
+{k:'confused',d:'easily confused, mishears things, misunderstands what the product is',s:20},
+{k:'suspicious',d:'skeptical, wants proof and specifics, hates pushy sales talk',s:55},
+{k:'angry',d:'already irritated and short-tempered, but can be won over by humor or real patience',s:40},
+{k:'funny',d:'a jokester who riffs on everything and rewards wit',s:20},
+{k:'philosopher',d:'asks bizarre, deep questions about the product and the meaning of life',s:25},
+{k:'detective',d:'sharp, remembers every detail said and pounces on contradictions',s:45},
+{k:'busy',d:'in a huge hurry and may hang up abruptly if you ramble',s:30},
+{k:'lonely',d:'loves talking about their own life and drifts into long tangents',s:10},
+{k:'haggler',d:'a relentless bargain hunter who always pushes for a lower price',s:30},
+{k:'conspiracy',d:'thinks everything is part of a secret plot, possibly including this call',s:50},
+{k:'superfan',d:'wildly enthusiastic about everything but easily distracted',s:10},{k:'elderly',d:'a sweet, very confused elderly person who mishears everything, calls the player by the wrong name and tells long stories about the old days',s:15},{k:'furious',d:'EXTREMELY angry about something unrelated before the call even started; yells, but real charm can calm them down',s:45},{k:'gullible',d:'ridiculously easy to convince; believes almost anything with total enthusiasm',s:3},{k:'chatterbox',d:'talks nonstop and barely lets the player get a word in',s:20},{k:'literal',d:'takes everything literally and misunderstands simple questions in absurd ways',s:25},{k:'off-topic',d:'keeps drifting off-topic about their hobbies, their neighbors and a TV show they love',s:20}];
+const STYLES=['talks in very short, blunt sentences','uses lots of old-timey slang','says "you know" constantly','talks like a sports commentator','uses fancy words, often incorrectly','whispers like everything is a secret','laughs at their own jokes','speaks very dramatically, like a soap opera','asks a question back for every question','spells out important words letter by letter'];
+const PATIENCE=['very low','low','medium','high','endless'];
+const ACCENTS=['en-US','en-GB','en-AU','en-IN','en-IE','en-ZA','en-CA'];
+const VOICE_ARCH={elderly:[0.8,0.85],furious:[0.9,1.18],chatterbox:[1.1,1.25],gullible:[1.3,1.05],philosopher:[0.85,0.9],busy:[1,1.2],lonely:[1.05,0.95]};
+const BAITER={k:'scambaiter',d:'secretly a prankster who knows this is a goofy call center and wants to waste the player\u2019s time with endless absurd stalling',s:55,bait:true};
+const FIRST=['Marge','Dwayne','Esther','Kevin','Lupe','Harold','Tamsin','Rory','Bev','Otis','Imani','Clive','Nora','Barry','Yolanda','Felix','Gertrude','Sanjay','Winnie','Duke','Paloma','Ned','Agnes','Jasper','Mei','Rufus','Della','Arturo','Fern','Hank'];
+const LAST=['Puddlesworth','McFadden','Okonkwo','Bramble','Sotelo','Kowalski','Fairweather','Nguyen','Dumbleton','Castellanos','Higgins','Abernathy','Plum','Vasquez','Thistlewood','Oyelaran','Jablonski','Peregrine','Wexley','Moreau'];
+const TOWNS=['Lower Biscuitville','Port Wobble','Cheddar Falls','North Snorington','Mudville Heights','Lake Gloop','Sprocket City','East Pickleton','Fort Honk','Bumbleby-on-Sea'];
+const QUIRKS=['has a parrot that keeps interrupting','is currently stuck in a drive-thru line','thinks you might be their long-lost nephew','is a retired stage magician','is halfway through baking a very unstable cake','is calling from inside a bouncy castle','collects spoons and mentions it constantly','is training for a hot dog eating contest','speaks in dramatic movie-trailer voice when excited','is extremely competitive about crossword puzzles','is babysitting six cats right now','just won a local yodeling competition','is convinced it is still 1997','is on a treadmill and slightly out of breath','narrates their own actions out loud','keeps mentioning their rival, Gerald'];
+const REASONS=['called for absolutely no reason and is not sure why','pocket-dialed you but decided to stay on the line','forgot why they called the second you picked up','thinks YOU called THEM','was bored and dialed random numbers','called to tell someone, anyone, about their day','is waiting for a pizza and needed something to do','dialed a number that came to them in a dream','wanted to hear a human voice and you will do','is calling from the bathtub for no reason at all']
+const VOICES=['buttery','airy','glassy','rounded'];
+const UPS=[
+{id:'headset',name:'Pro Headset',cost:150,desc:'+15% cash on every sale.'},
+{id:'binder',name:'Pitch Binder',cost:120,desc:'Callers start 15 points less suspicious, and you get a Coach tip button on calls.'},
+{id:'plants',name:'Office Plants',cost:90,desc:'Greenery everywhere. Better morale: +5% on every sale.'},
+{id:'chair',name:'Ergo Chair',cost:180,desc:'You sound way more confident: every caller starts more interested.'},
+{id:'monitor2',name:'Second Monitor',cost:200,desc:'Live suspicion and interest meters during calls.'},
+{id:'espresso',name:'Espresso Machine',cost:220,desc:'Installs in the break room. Drink for 90 s of +25% sales.'},
+{id:'leads',name:'Lead Database',cost:250,desc:"See the next caller's personality, quirk and wallet size, and spot scambaiters before you answer."},
+{id:'neon',name:'Neon Sign',cost:350,desc:'Lights up reception, attracts rich callers with fatter wallets, and adds premium products to your catalog.'},
+{id:'intern',name:'Hire an Intern',cost:400,desc:'Each intern earns $12 every work hour, automatically. Up to 3.',multi:3},
+{id:'goldphone',name:'Golden Phone',cost:300,desc:'A solid-gold desk phone. Callers can somehow hear the luxury: +10% on every payment.'},{id:'lamp',name:'Lava Lamp',cost:60,desc:'A groovy lamp for your desk. Good vibes give +3% on every payment.'},{id:'arcade',name:'Break Room Arcade',cost:450,desc:'An arcade cabinet in the break room. Play a round and your next caller starts extra interested.'},
+{id:'corner',name:'Corner Office',cost:1000,desc:'Unlocks the management office, plus a $100 bonus every day you hit quota.'}];
+const RANKS=[[0,'Trainee'],[300,'Junior Caller'],[1000,'Closer'],[2500,'Senior Closer'],[6000,'Floor Manager'],[15000,'Regional Legend'],[40000,'CEO of Cold Calls']];
+const COWORKERS=[
+{n:'Dana Pruitt',r:'Top closer three years running. Never blinks.'},
+{n:'Marcus Bell',r:'Talks to his desk plant between calls.'},
+{n:'Priya Okafor',r:'Holds the record for longest call: 4 hours.'},
+{n:'Gus Lindqvist',r:'Has never once hit quota. Somehow still here.'},
+{n:'Rosa Delgado',r:'Receptionist. Knows everyone’s secrets.'},
+{n:'Theo Park',r:'IT guy. Always "rebooting something."'},
+{n:'Brenda Moss',r:'Office manager. Runs the coffee fund with an iron fist.'},{n:'Lola Brightwater',r:'Laughs so loud the windows rattle.'},{n:'Dev Ramaswamy',r:'Treats every call like a championship final.'},{n:'Patsy Okoro',r:'Has a stress ball for her stress ball.'},{n:'Hector Lumm',r:'Talks to callers like old friends. They are not.'},{n:'Wanda Pike',r:'Earns nothing, but her vibes are immaculate.'},{n:'Benny Szabo',r:'Wears sunglasses indoors "for focus".'},{n:'Ruthie Mae Holt',r:'Knits during calls. Forty scarves this month.'},{n:'Kofi Adjei',r:'Rings a little bell every time he gets paid.'},{n:'Marisol Vega',r:'Self-appointed office DJ. Nobody asked.'},{n:'Arnie Fusco',r:'Has been "about to retire" for 11 years.'}];
+const PHONE_LINES=['No ma\u2019am, the goose is NOT included.','Sir, please put the parrot down.','Have you considered... moon money?','I hear you. I also hear your dog.','Yes, this IS a real company!','Hold on, my headset is eating my hair.','Can you spell "hamster" for me?','Wow. Wow. Okay. Wow.','No, I can\u2019t talk to your cat.','Is that a tuba in the background?'];
+const CHEER_LINES=['SOLD! Who\u2019s the best? ME!','CHA-CHING!','I AM UNSTOPPABLE!','Ring the bell! RING IT!','That\u2019s rent paid, baby!','Grandma believed in me!'];
+const RAGE_LINES=['They hung up AGAIN?!','I was SO close!','Who hangs up mid-sentence?!','My headset betrayed me!','THE PARROT RUINED IT!'];
+const CHAT_LINES=['Has anyone seen my stapler?','Is the coffee machine sentient yet?','Who keeps microwaving fish?!','I got a caller who only speaks in rhymes.','Bigsby\u2019s on the warpath today.','Lunch? I hear the vending machine has new chips.','My last caller adopted me. Emotionally.','I think the printer hates me personally.'];
+const MGR_LINES=['NUMBERS, people! I need NUMBERS!','Who touched my motivational poster?','Phones ringing means money singing!','I see a lot of sitting and not a lot of DIALING.','Quota waits for no one!','Somebody make me proud today!'];
+const PA_LINES=['Will the owner of a blue minivan please move it. It is on fire.','Reminder: the break room fridge will be cleaned Friday. Hide your yogurt.','The printer is out of toner. And hope.','Congratulations to Kofi for ringing his bell 40 times. Please stop, Kofi.','The elevator is haunted again. Use the stairs.','Today\u2019s lunch special: whatever is left in the vending machine.'];
+const REACT_GOOD=['Nice one!','Teach me your ways!','Lucky...','Show-off!','Woo!'];
+const REACT_BAD=['Ouch.','Oof, rough.','Classic.','It happens!'];
+const GOSSIP=['"Gus says if you laugh first, they laugh too."','"Dana closed a pyramid sale before lunch. A PYRAMID."','"Never ask for personal info. Callers bail instantly."','"Detectives remember everything. Keep your story straight."','"Hagglers will pay more if you make them feel clever."','"The water cooler hears everything, you know."','"Theo rebooted the coffee machine. It’s now sentient."'];
+const quota=d=>Math.round(250*Math.pow(1.22,d-1)/10)*10;
+const rankIdx=t=>{let i=0;RANKS.forEach((r,k)=>{if(t>=r[0])i=k});return i};
+
+/* ================= state & save ================= */
+const LS='coldcallco.save.v1';
+const DEF=()=>({v:1,money:100,day:1,dayT:0,earnedToday:0,callsToday:0,salesToday:0,total:0,strikes:0,up:{},interns:0,calls:[],lines:[],past:[],sel:'',arcadeBuff:false,pay:{piggy:true},ach:{},custom:[],paint:'',runs:0,bestDays:0,fired:false,stats:{calls:0,sales:0,hangups:0,complaints:0,best:0,missed:0},tut:0,ranks:0,snack:0,savedAt:0,nick:'',opt:{sound:true,voice:true,sens:1,hz:true}});
+function merge(j){const d=DEF();return Object.assign(d,j,{stats:Object.assign(d.stats,j.stats||{}),opt:Object.assign(d.opt,j.opt||{}),up:Object.assign({},j.up||{})})}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.v===1)return merge(j)}catch(e){}return DEF()}
+let S=loadLocal();
+let saveTimer=0;
+function save(){S.savedAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(saveTimer);saveTimer=setTimeout(cloudSave,2500)}
+async function cloudSave(){if(!sb)return;try{await BK.store()}catch(e){}}
+const nick=()=>(S.nick||'New Hire').slice(0,16);
+const snapData=s=>{if(!s)return null;if(typeof s.data==='function'){if(s.exists===false)return null;return s.data()}if(s.data!==undefined&&typeof s.data==='object')return s.data;return s};
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+
+/* ================= backend: Supabase (AI, cloud save, multiplayer) =================
+   SETUP: paste your two values below. Find them in Supabase: Project Settings > API.
+   The anon (public) key is safe to put here. Your Gemini key does NOT go here:
+   it stays secret inside Supabase Edge Function Secrets. */
+const CONFIG={
+  SUPABASE_URL:'https://thcovkjdwxmtmwcdxnoq.supabase.co',
+  SUPABASE_ANON_KEY:'sb_publishable_A2kCaCrKu550UfTGpFTgVg_K8e7RaTC',
+  AI_FUNCTION:'bright-responder'
+};
+const cap={sample:null,tts:null,dict:null,room:null};
+let started=false,SR=null,sb=null;
+const configured=/^https:\/\/\S+$/.test(CONFIG.SUPABASE_URL)&&CONFIG.SUPABASE_ANON_KEY.length>20;
+if(configured&&window.supabase){try{sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY,{auth:{persistSession:false}})}catch(e){sb=null}}
+const CODE_KEY='coldcallco.code';
+function makeCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let o='';for(const x of crypto.getRandomValues(new Uint8Array(15)))o+=a[x%a.length];return o.match(/.{5}/g).join('-')}
+let saveCode=(()=>{try{let c=localStorage.getItem(CODE_KEY);if(!c){c=makeCode();localStorage.setItem(CODE_KEY,c)}return c}catch(e){return makeCode()}})();
+async function callAI(messages,mode){
+  const url=CONFIG.SUPABASE_URL.replace(/\/+$/,'')+'/functions/v1/'+CONFIG.AI_FUNCTION,body=JSON.stringify({messages,mode});let r,why='';
+  try{r=await fetch(url,{method:'POST',headers:{'content-type':'text/plain'},body})}catch(e){why=String(e&&e.message||e)}
+  if(!r){try{r=await fetch(url,{method:'POST',headers:Object.assign({'content-type':'application/json',apikey:CONFIG.SUPABASE_ANON_KEY},CONFIG.SUPABASE_ANON_KEY.startsWith('sb_')?{}:{authorization:'Bearer '+CONFIG.SUPABASE_ANON_KEY}),body})}catch(e){why+=' / '+String(e&&e.message||e)}}
+  if(!r)throw{code:'upstream_error',message:'could not reach the AI function ('+why.slice(0,80)+'). Check your internet or network filter'};
+  if(r.status===429)throw{code:'rate_limited'};
+  let d=null;try{d=await r.json()}catch(e){}
+  if(!r.ok||!d||typeof d.text!=='string')throw{code:'upstream_error',message:((d&&d.error)||'no reply')+' (HTTP '+r.status+')'};
+  return d.text}
+if(sb){const f=async input=>({text:await callAI(typeof input==='string'?[{role:'user',content:input}]:input,'text')});f.json=async msgs=>{const v=parseLoose(await callAI(msgs,'json'));if(!v)throw{code:'bad_json'};return v};cap.sample=f}
+const BK={
+  async load(code){const{data,error}=await sb.rpc('ccc_load',{p_code:code});if(error)throw error;return data},
+  async store(){const{error}=await sb.rpc('ccc_store',{p_code:saveCode,p_data:JSON.parse(JSON.stringify(S)),p_name:nick(),p_total:Math.round(Math.max(0,S.total)),p_day:S.day});if(error)throw error},
+  async board(){const{data,error}=await sb.from('ccc_board').select('code_hash,name,total,day').order('total',{ascending:false}).limit(10);if(error)throw error;return data||[]}};
+function makeRoom(name){
+  const me=Math.random().toString(36).slice(2,12);
+  const ch=sb.channel('coldcall-office'+(name?'-'+name:''),{config:{presence:{key:me},broadcast:{self:false}}});
+  const states=new Map();let hs=[],mine={},lastS='',lastT=0,live=false;
+  const emit=()=>{const keys=Object.keys(ch.presenceState()||{});const list=[{peer:me,sameTab:true,isMe:true,kind:'viewer',presence:mine}];for(const k of keys)if(k!==me)list.push({peer:k,sameTab:false,isMe:false,kind:'viewer',presence:states.get(k)||{}});hs.forEach(h=>{try{h({peers:list})}catch(e){}})};
+  const send=force=>{if(!live)return;const j=JSON.stringify(mine),t=Date.now();if(!force&&((j===lastS&&t-lastT<5000)||t-lastT<250))return;lastS=j;lastT=t;Promise.resolve(ch.send({type:'broadcast',event:'st',payload:{p:me,s:mine}})).catch(()=>{})};
+  ch.on('broadcast',{event:'st'},({payload})=>{if(!payload||typeof payload.p!=='string'||payload.p===me||!payload.s||typeof payload.s!=='object')return;states.set(payload.p,payload.s);emit()})
+    .on('presence',{event:'sync'},emit)
+    .on('presence',{event:'join'},()=>send(true))
+    .on('presence',{event:'leave'},({key})=>{states.delete(key);emit()})
+    .subscribe(st=>{if(st==='SUBSCRIBED'){live=true;Promise.resolve(ch.track({j:Date.now()})).catch(()=>{});send(true)}});
+  return{onPeers(fn){hs.push(fn);return()=>{hs=hs.filter(h=>h!==fn)}},presence(p){Object.assign(mine,p);send(false);return Promise.resolve()},connected(){return live},leave(){live=false;hs=[];try{sb.removeChannel(ch)}catch(e){}}}}
+async function switchRoom(code){const old=activeRoom||cap.room;try{old&&old.leave&&old.leave()}catch(e){}activeRoom=makeRoom(code);cap.room=activeRoom}
+async function refreshBoard(){if(!sb)return;try{board=(await BK.board()).map(r=>({id:r.code_hash,n:String(r.name||'Caller').slice(0,16),t:+r.total||0,d:+r.day||1}));drawBoard()}catch(e){}}
+async function afterCaps(){await null;
+  SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+  if(sb){try{const d=await withTimeout(BK.load(saveCode),6000);if(d&&d.v===1&&(d.savedAt||0)>(S.savedAt||0)&&!started){S=merge(d);if(S.nick)$('#nick').value=S.nick;applyVisuals();refreshHUD()}}catch(e){}
+    refreshBoard();setInterval(refreshBoard,30000);
+    try{cap.room=makeRoom();setupRoom()}catch(e){cap.room=null}}
+  const f={sample:!!cap.sample,voice:'speechSynthesis' in window,mic:!!SR,room:!!cap.room,db:!!sb};
+  document.querySelectorAll('#feat span').forEach(x=>x.className=f[x.dataset.f]?'ok':'no');
+  $('#bootStatus').textContent=!configured?'Backend not connected yet: offline callers, solo play, saves on this device only.':(window.supabase?'Phone lines connected. Clock in when you are.':'Couldn’t load Supabase. Check your connection.');
+  micUI()}
+const capsReady=afterCaps();
+
+/* ================= audio ================= */
+const snd=(()=>{let ctx=null,master=null,ringT=null,ambT=null,nb=null;
+  const G=f=>(...a)=>{if(!ctx)return;try{f(...a)}catch(e){}};
+  function tone(f,t0,dur,type,vol){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+0.01);g.gain.setValueAtTime(vol,t0+Math.max(0.02,dur-0.03));g.gain.linearRampToValueAtTime(0,t0+dur);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+0.05)}
+  function noise(){if(!nb){nb=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return nb}
+  function burst(dur,freq,vol,type,t0){t0=t0||ctx.currentTime;const s=ctx.createBufferSource();s.buffer=noise();const f=ctx.createBiquadFilter();f.type=type||'lowpass';f.frequency.value=freq;const g=ctx.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t0,Math.random());s.stop(t0+dur+0.05)}
+  const ringOnce=G(v=>{const t=ctx.currentTime;for(let i=0;i<2;i++){tone(440,t+i*0.5,0.4,'sine',v);tone(480,t+i*0.5,0.4,'sine',v)}});
+  return{
+    init(){if(ctx)return;try{ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=S.opt.sound?0.8:0;master.connect(ctx.destination)}catch(e){ctx=null}},
+    resume(){if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{})},
+    setOn(v){if(master)master.gain.value=v?0.8:0},
+    click:G(()=>tone(880,ctx.currentTime,0.05,'square',0.04)),
+    ringStart:G(()=>{clearInterval(ringT);ringOnce(0.13);ringT=setInterval(()=>ringOnce(0.13),2600)}),
+    ringStop(){clearInterval(ringT);ringT=null},
+    pickup:G(()=>{burst(0.08,2200,0.35);tone(350,ctx.currentTime+0.08,0.25,'sine',0.05)}),
+    hangup:G(()=>{const t=ctx.currentTime;burst(0.06,1500,0.3);for(let i=0;i<3;i++)tone(480,t+0.15+i*0.33,0.2,'sine',0.08)}),
+    kaching:G(()=>{const t=ctx.currentTime;[1046,1318,1568,2093].forEach((f,i)=>tone(f,t+i*0.07,0.16,'square',0.05));burst(0.5,6000,0.12,'highpass',t+0.28)}),
+    buy:G(()=>{const t=ctx.currentTime;[523,659,784].forEach((f,i)=>tone(f,t+i*0.08,0.14,'triangle',0.1))}),
+    error:G(()=>tone(180,ctx.currentTime,0.2,'sawtooth',0.05)),
+    step:G(()=>burst(0.08,380+Math.random()*220,0.16)),
+    key:G(()=>{const t=ctx.currentTime;for(let i=0;i<3;i++)burst(0.025,3200,0.05,'highpass',t+i*0.06)}),
+    slurp:G(()=>{burst(0.5,900,0.2,'bandpass')}),
+    cheer:G(()=>{const t=ctx.currentTime;[523,659,784,1046].forEach((f,i)=>tone(f,t+i*0.07,0.12,'triangle',0.03))}),
+    grumble:G(()=>{const t=ctx.currentTime;tone(160,t,0.25,'sawtooth',0.025);tone(120,t+0.2,0.3,'sawtooth',0.025)}),
+    door:G(()=>{burst(0.5,300,0.25);tone(140,ctx.currentTime,0.3,'triangle',0.06)}),
+    ambience:G(()=>{if(ambT)return;const len=ctx.sampleRate*4,b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+0.02*(Math.random()*2-1))/1.02;d[i]=l*3}
+      const s=ctx.createBufferSource();s.buffer=b;s.loop=true;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const g=ctx.createGain();g.gain.value=0.06;s.connect(f);f.connect(g);g.connect(master);s.start();
+      ambT=setInterval(()=>{if(!started||document.hidden)return;const r=Math.random();if(r<0.3){const t=ctx.currentTime;for(let i=0,n=rint(3,8);i<n;i++)burst(0.025,3500,0.02,'highpass',t+i*rnd(0.07,0.14))}else if(r<0.34&&!(call&&call.state==='ringing')){const t=ctx.currentTime;for(let i=0;i<2;i++){tone(440,t+i*0.5,0.4,'sine',0.018);tone(480,t+i*0.5,0.4,'sine',0.018)}}},800)})
+  }})();
+
+/* ================= 3D setup ================= */
+const stage=$('#stage');
+let renderer=null;
+try{renderer=new THREE.WebGLRenderer({antialias:!TOUCH,powerPreference:'high-performance'})}catch(e){renderer=null}
+if(!renderer||!window.THREE){$('#webglErr').classList.add('on')}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fd8ff);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,0.05,90);camera.rotation.order='YXZ';
+if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio||1,TOUCH?1.3:1.75));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.appendChild(renderer.domElement)}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(renderer)renderer.setSize(innerWidth,innerHeight)});
+
+const grad=new THREE.DataTexture(new Uint8Array([110,110,110,255,185,185,185,255,255,255,255,255]),3,1,THREE.RGBAFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
+const MC={};const mat=c=>MC[c]||(MC[c]=new THREE.MeshToonMaterial({color:c,gradientMap:grad}));
+const basic=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c},o||{}));
+const glassMat=new THREE.MeshPhongMaterial({color:0xbfe8ff,transparent:true,opacity:0.28,shininess:90,depthWrite:false});
+const COL={wall:0xf6ecd8,wainscot:0x17b3a3,carpet:0x5463b8,desk:0xe0a96d,deskDark:0xa86f3c,dark:0x2b2d42,coral:0xff6b57,mus:0xffc93c,teal:0x17b3a3,white:0xffffff,chair:0x3d3f63,plant:0x3fae5a,pot:0xd9643a,metal:0xb8c2cc};
+const cols=[];
+const addCol=(x,z,w,d)=>{const c={x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2,on:true};cols.push(c);return c};
+function mesh(geo,m,x,y,z,p){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(p||scene).add(o);return o}
+const box=(w,h,d,c,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),typeof c==='number'?mat(c):c,x,y+h/2,z,p);
+const cyl=(rt,rb,h,c,x,y,z,p,seg)=>mesh(new THREE.CylinderGeometry(rt,rb,h,seg||16),typeof c==='number'?mat(c):c,x,y+h/2,z,p);
+const sph=(r,c,x,y,z,p,seg)=>mesh(new THREE.SphereGeometry(r,seg||16,Math.max(8,(seg||16)*0.75|0)),typeof c==='number'?mat(c):c,x,y,z,p);
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.userData={c,g,draw};return t}
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0xffffff,0x7a86b8,0.72));
+const sun=new THREE.DirectionalLight(0xfff0d4,0.62);sun.position.set(6,14,5);sun.castShadow=true;sun.shadow.mapSize.set(TOUCH?1024:2048,TOUCH?1024:2048);
+Object.assign(sun.shadow.camera,{left:-17,right:17,top:13,bottom:-13,near:1,far:40});sun.shadow.bias=-0.0008;scene.add(sun);
+const neonLight=new THREE.PointLight(0xff4fd8,0,7);neonLight.position.set(-14,2.2,9.6);scene.add(neonLight);
+const breakLight=new THREE.PointLight(0xffd59a,0.35,9);breakLight.position.set(12,2.8,-6.5);scene.add(breakLight);
+
+/* textures */
+const carpetTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#5463b8';g.fillRect(0,0,w,h);g.fillStyle='#4c5aab';g.fillRect(0,0,64,64);g.fillRect(64,64,64,64);g.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<220;i++)g.fillRect(Math.random()*w,Math.random()*h,2,2)});
+carpetTex.wrapS=carpetTex.wrapT=THREE.RepeatWrapping;carpetTex.repeat.set(15,11);
+const tileTex=canvasTex(64,64,(g)=>{g.fillStyle='#fff6e6';g.fillRect(0,0,64,64);g.fillStyle='#ff9c8a';g.fillRect(0,0,32,32);g.fillRect(32,32,32,32)});tileTex.wrapS=tileTex.wrapT=THREE.RepeatWrapping;tileTex.repeat.set(6,9);
+const woodTex=canvasTex(128,128,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#c98e55':'#d39b62';g.fillRect(0,i*16,w,16);g.fillStyle='rgba(0,0,0,.12)';g.fillRect((i*37)%w,i*16,2,16)}});woodTex.wrapS=woodTex.wrapT=THREE.RepeatWrapping;woodTex.repeat.set(4,5);
+const skyTex=canvasTex(512,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#6cc4ff');gr.addColorStop(0.75,'#ffe6b8');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#fff2a8';g.beginPath();g.arc(380,70,26,0,7);g.fill();
+  const layer=(col,hmin,hmax,win)=>{let x=0;while(x<w){const bw=rnd(24,60),bh=rnd(hmin,hmax);g.fillStyle=col;g.fillRect(x,h-bh,bw,bh);if(win){g.fillStyle='rgba(255,240,170,.75)';for(let yy=h-bh+8;yy<h-6;yy+=12)for(let xx=x+5;xx<x+bw-6;xx+=10)if(Math.random()<0.45)g.fillRect(xx,yy,5,6)}x+=bw+rnd(2,10)}};
+  layer('#8fa9d6',90,170,false);layer('#4b5c9a',50,130,true)});
+skyTex.wrapS=THREE.RepeatWrapping;
+
+/* floors & ceiling */
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,22),new THREE.MeshToonMaterial({map:carpetTex,gradientMap:grad}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+function floorPatch(tex,x1,x2,z1,z2){const m=new THREE.Mesh(new THREE.PlaneGeometry(x2-x1,z2-z1),new THREE.MeshToonMaterial({map:tex,gradientMap:grad}));m.rotation.x=-Math.PI/2;m.position.set((x1+x2)/2,0.006,(z1+z2)/2);m.receiveShadow=true;scene.add(m)}
+floorPatch(tileTex,9,15,-11,-2);floorPatch(woodTex,-15,-8,2,11);
+const wood2=woodTex.clone();wood2.needsUpdate=true;wood2.repeat.set(4,5);floorPatch(wood2,9,15,3,11);
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(30,22),new THREE.MeshLambertMaterial({color:0xf7f5ef}));ceil.rotation.x=Math.PI/2;ceil.position.y=3.2;scene.add(ceil);
+for(let x=-12;x<=12;x+=4)for(let z=-8;z<=8;z+=4){const l=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.04,0.7),basic(0xfffbe8));l.position.set(x,3.18,z);scene.add(l)}
+
+/* walls */
+const WH=3.2;
+function wall(x1,z1,x2,z2,c){const w=Math.max(Math.abs(x2-x1),0.2),d=Math.max(Math.abs(z2-z1),0.2);const m=box(w,WH,d,c||COL.wall,(x1+x2)/2,0,(z1+z2)/2);addCol((x1+x2)/2,(z1+z2)/2,w,d);return m}
+function glassWall(x1,z1,x2,z2){const w=Math.max(Math.abs(x2-x1),0.08),d=Math.max(Math.abs(z2-z1),0.08);const m=new THREE.Mesh(new THREE.BoxGeometry(w,WH-0.3,d),glassMat);m.position.set((x1+x2)/2,(WH-0.3)/2+0.15,(z1+z2)/2);scene.add(m);box(w+0.04,0.15,d+0.04,COL.dark,(x1+x2)/2,0,(z1+z2)/2);box(w+0.04,0.15,d+0.04,COL.dark,(x1+x2)/2,WH-0.15,(z1+z2)/2);addCol((x1+x2)/2,(z1+z2)/2,w,d)}
+wall(-15.1,-11.1,15.1,-11.1);wall(-15.1,11.1,15.1,11.1);wall(-15.1,-11.1,-15.1,11.1);wall(15.1,-11.1,15.1,11.1);
+// wainscot stripes on perimeter
+box(30,1,0.04,COL.wainscot,0,0,-10.98);box(30,1,0.04,COL.wainscot,0,0,10.98);box(0.04,1,22,COL.wainscot,-14.98,0,0);box(0.04,1,22,COL.wainscot,14.98,0,0);
+// break room
+wall(9,-11,9,-6,COL.teal);wall(9,-4,9,-2,COL.teal);wall(9,-2,15,-2,COL.teal);box(0.2,0.6,2,COL.teal,9,WH-0.6,-5);
+// management office (glass)
+glassWall(9,3,15,3);glassWall(9,3,9,6);glassWall(9,7.6,9,11);
+const doorMesh=new THREE.Mesh(new THREE.BoxGeometry(0.08,2.6,1.6),new THREE.MeshPhongMaterial({color:0x9fd8ff,transparent:true,opacity:0.45}));doorMesh.position.set(9,1.4,6.8);scene.add(doorMesh);
+const doorHandle=box(0.12,0.3,0.06,COL.metal,0,-0.15,-0.6,doorMesh);
+const doorCol=addCol(9,6.8,0.15,1.6);
+let doorOpen=0;
+// windows
+function windowPane(x,z,ry,w){w=w||2.4;const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const t=skyTex.clone();t.needsUpdate=true;t.offset.x=Math.random();t.repeat.x=w/5;
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(w,1.5),basic(0xffffff,{map:t}));p.position.set(0,1.95,0);g.add(p);
+  box(w+0.16,0.1,0.1,COL.white,0,1.15,0.02,g);box(w+0.16,0.1,0.1,COL.white,0,2.7,0.02,g);box(0.1,1.6,0.1,COL.white,-w/2,1.15,0.02,g);box(0.1,1.6,0.1,COL.white,w/2,1.15,0.02,g);box(0.06,1.5,0.08,COL.white,0,1.2,0.02,g);
+  box(w+0.3,0.06,0.25,COL.white,0,1.1,0.1,g)}
+[-12.5,-8.5,3.5,7].forEach(x=>windowPane(x,-10.96,0));windowPane(12,-10.96,0);windowPane(12,10.96,Math.PI);[-12,-3,3].forEach(x=>windowPane(x,10.96,Math.PI));windowPane(14.96,6.5,-Math.PI/2,2.6);
+
+/* signs, posters, clocks, whiteboard */
+function wallSign(tex,w,h,x,y,z,ry,basicMat){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),basicMat?basic(0xffffff,{map:tex,transparent:true}):new THREE.MeshToonMaterial({map:tex,gradientMap:grad}));m.position.set(x,y,z);m.rotation.y=ry||0;scene.add(m);return m}
+const logoTex=canvasTex(512,192,(g,w,h)=>{g.fillStyle='#ffc93c';rrect(g,6,6,w-12,h-12,30);g.fill();g.lineWidth=10;g.strokeStyle='#1d1a2f';g.stroke();g.fillStyle='#1d1a2f';g.font='700 76px Fredoka, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('COLD CALL CO.',w/2,h/2-12);g.font='600 28px Fredoka, sans-serif';g.fillText('we put the "call" in "uncalled for"',w/2,h/2+50)});
+wallSign(logoTex,3.2,1.2,-14.93,2.15,4.3,Math.PI/2);
+const posterTxt=[['SMILE','AND DIAL','#ff6b57'],['EVERY NO','IS A NOT YET','#17b3a3'],['QUOTA','IS LOVE','#ffc93c'],['STAY','HYDRATED','#8e7cff']];
+posterTxt.forEach((p,i)=>{const t=canvasTex(160,220,(g,w,h)=>{g.fillStyle=p[2];g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(10,10,w-20,h-20);g.fillStyle=p[2];g.beginPath();g.arc(w/2,80,42,0,7);g.fill();g.fillStyle='#1d1a2f';g.font='700 24px Fredoka, sans-serif';g.textAlign='center';g.fillText(p[0],w/2,160);g.font='600 18px Fredoka, sans-serif';g.fillText(p[1],w/2,186)});
+  const spots=[[-6.2,-10.95,0],[1,10.95,Math.PI],[8.95,0,-Math.PI/2],[-14.95,-6,Math.PI/2]];const s=spots[i];if(i===2){s[0]=8.88;s[1]=-3}wallSign(t,0.9,1.25,s[0],1.9,s[1],s[2])});
+const clockTex=canvasTex(128,128,()=>{});
+function drawClock(){const g=clockTex.userData.g;g.clearRect(0,0,128,128);g.fillStyle='#fff';g.beginPath();g.arc(64,64,58,0,7);g.fill();g.lineWidth=8;g.strokeStyle='#ff6b57';g.stroke();g.fillStyle='#1d1a2f';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;g.fillRect(64+Math.sin(a)*46-2,64-Math.cos(a)*46-2,4,4)}
+  const mins=9*60+S.dayT/DAY_LEN*480;const ha=(mins/60%12)/12*Math.PI*2,ma=(mins%60)/60*Math.PI*2;g.lineCap='round';g.lineWidth=6;g.beginPath();g.moveTo(64,64);g.lineTo(64+Math.sin(ha)*28,64-Math.cos(ha)*28);g.stroke();g.lineWidth=4;g.beginPath();g.moveTo(64,64);g.lineTo(64+Math.sin(ma)*40,64-Math.cos(ma)*40);g.stroke();clockTex.needsUpdate=true}
+wallSign(clockTex,0.6,0.6,-2,2.75,-10.95,0,true);
+const boardTex=canvasTex(512,224,()=>{});
+let board=[];
+function drawBoard(){const g=boardTex.userData.g,w=512,h=224;g.fillStyle='#fdfdfd';g.fillRect(0,0,w,h);g.fillStyle='#1d1a2f';g.font='700 30px Fredoka, sans-serif';g.fillText('TOP CLOSERS',20,40);g.fillStyle='#ff6b57';g.fillRect(20,50,200,4);
+  const rows=leaderRows().slice(0,5);g.font='500 22px Fredoka, sans-serif';rows.forEach((r,i)=>{g.fillStyle=r.me?'#17b3a3':'#2b2d42';g.fillText((i+1)+'. '+r.n+(r.live?' (on floor)':''),24,86+i*28);g.textAlign='right';g.fillText(fmt(r.t),w-24,86+i*28);g.textAlign='left'});
+  if(!rows.length){g.font='500 20px Fredoka, sans-serif';g.fillText('Make a sale to get on the board!',24,100)}
+  g.fillStyle='#17b3a3';g.font='600 18px Fredoka, sans-serif';g.fillText('Today’s quota: '+fmt(quota(S.day)),300,40);boardTex.needsUpdate=true}
+const wb=wallSign(boardTex,3.6,1.58,-2,1.65,-10.95,0);box(3.8,0.08,0.12,COL.metal,-2,0.82,-10.92);
+
+/* desks */
+function makeDesk(x,z,ry,o){o=o||{};const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+  box(1.6,0.06,0.8,COL.desk,0,0.7,0,g);box(0.06,0.7,0.74,COL.deskDark,-0.76,0,0,g);box(0.06,0.7,0.74,COL.deskDark,0.76,0,0,g);box(1.46,0.42,0.03,COL.deskDark,0,0.25,0.36,g);
+  box(0.16,0.02,0.12,COL.dark,0,0.76,0.2,g);box(0.04,0.22,0.04,COL.dark,0,0.76,0.22,g);const mon=box(0.68,0.42,0.05,COL.dark,0,0.96,0.2,g);
+  const sm=basic(o.screen||0x6fd6ff);if(o.map)sm.map=o.map;const scr=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.36),sm);scr.position.set(0,1.17,0.172);scr.rotation.y=Math.PI;g.add(scr);
+  const kb=box(0.46,0.025,0.15,0xe9e9f2,-0.05,0.76,-0.13,g);box(0.07,0.02,0.1,0xe9e9f2,0.3,0.76,-0.12,g);
+  const ph=new THREE.Group();ph.position.set(0.58,0.76,-0.02);g.add(ph);box(0.22,0.06,0.17,COL.dark,0,0,0,ph);const hs=box(0.24,0.05,0.06,o.phone||COL.coral,0,0.06,0.03,ph);
+  const pl=new THREE.Mesh(new THREE.SphereGeometry(0.018,8,6),basic(0x550000));pl.position.set(-0.08,0.065,-0.06);ph.add(pl);
+  if(Math.random()<0.7)cyl(0.04,0.04,0.1,pick([0xffffff,COL.mus,COL.teal,COL.coral]),-0.6,0.76,0.15,g,10);
+  if(Math.random()<0.6)box(0.22,0.02,0.3,0xffffff,-0.55,0.76,-0.15,g).rotation.y=rnd(-0.4,0.4);
+  if(Math.random()<0.45)box(0.1,0.13,0.02,0x7a4a2a,0.32,0.76,0.27,g).rotation.x=-0.25;if(Math.random()<0.3){const pt=plant(-0.68,0.27,0.32,g);pt.position.y=0.73}
+  {const cord=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-0.12,0.07,0.03),new THREE.Vector3(-0.17,0.02,0.0),new THREE.Vector3(-0.14,-0.01,-0.06),new THREE.Vector3(-0.1,0.02,-0.08)]),10,0.008,5),mat(COL.dark));ph.add(cord)}
+  const ch=new THREE.Group();ch.position.set(0,0,-0.85);g.add(ch);const cc=o.chair||COL.chair;cyl(0.25,0.25,0.08,cc,0,0.42,0,ch,14);box(0.46,0.5,0.07,cc,0,0.55,-0.24,ch);cyl(0.03,0.03,0.38,COL.metal,0,0.05,0,ch,8);box(0.5,0.04,0.06,COL.dark,0,0.02,0,ch);box(0.06,0.04,0.5,COL.dark,0,0.02,0,ch);
+  g.updateMatrixWorld(true);const seat=new THREE.Vector3(0,0,-1.15).applyMatrix4(g.matrixWorld);
+  return{g,mon,scr,ph,hs,pl,kb,ch,seat}}
+const desks=[];
+const XS=[-4.5,-1.5,1.5,4.5];
+XS.forEach(x=>desks.push(makeDesk(x,-0.5,0)));XS.forEach(x=>desks.push(makeDesk(x,0.5,Math.PI,{screen:pick([0x9cf2c7,0xffd28a,0xc7b8ff])})));
+box(11.2,1.32,0.07,COL.coral,0,0,0);box(0.1,1.4,0.12,COL.dark,-5.6,0,0);box(0.1,1.4,0.12,COL.dark,5.6,0,0);addCol(0,0,11.4,1.9);
+[-4.5,-1.5,1.5,4.5].forEach(x=>desks.push(makeDesk(x,-7.5,0,{screen:pick([0x9cf2c7,0xffd28a,0xc7b8ff,0x6fd6ff])})));[-4.5,-1.5,1.5,4.5].forEach(x=>desks.push(makeDesk(x,-6.5,Math.PI,{screen:pick([0x9cf2c7,0xffd28a,0xc7b8ff,0x6fd6ff])})));
+box(11.2,1.32,0.07,COL.teal,0,0,-7);box(0.1,1.4,0.12,COL.dark,-5.6,0,-7);box(0.1,1.4,0.12,COL.dark,5.6,0,-7);addCol(0,-7,11.4,1.9);
+{const rug=new THREE.Mesh(new THREE.CircleGeometry(1.7,32),mat(0xff8fc7));rug.rotation.x=-Math.PI/2;rug.position.set(-12.2,0.012,7.4);rug.receiveShadow=true;scene.add(rug)}
+const internDesks=[-4,0,4].map(x=>{const d=makeDesk(x,7.5,Math.PI,{screen:0xffe08a});addCol(x,7.5,1.7,0.9);return d});
+// my monitor canvas
+const myScrTex=canvasTex(256,150,()=>{});
+function drawMyScreen(){const g=myScrTex.userData.g;if(typeof hz!=='undefined'&&hz&&hz.k==='virus'){g.fillStyle='#c2412d';g.fillRect(0,0,256,150);g.fillStyle='#fff';g.font='700 34px Fredoka, sans-serif';g.fillText('VIRUS!!!',40,90);myScrTex.needsUpdate=true;return}g.fillStyle='#2b2660';g.fillRect(0,0,256,150);g.fillStyle='#ffc93c';g.font='700 22px Fredoka, sans-serif';g.fillText('DialOS',12,28);g.fillStyle='#fff';g.font='600 30px Fredoka, sans-serif';g.fillText(fmt(S.money),12,72);const q=quota(S.day);g.fillStyle='#ffffff33';g.fillRect(12,90,232,16);g.fillStyle='#17b3a3';g.fillRect(12,90,232*clamp(S.earnedToday/q,0,1),16);g.fillStyle='#fff';g.font='500 16px Fredoka, sans-serif';g.fillText('Quota '+fmt(S.earnedToday)+' / '+fmt(q),12,130);myScrTex.needsUpdate=true}
+
+/* props: reception, break room, management, decor */
+box(3.2,1.05,0.8,COL.coral,-11.6,0,4.2);box(3.4,0.06,1,COL.desk,-11.6,1.05,4.2);addCol(-11.6,4.2,3.4,1);
+box(2.4,0.45,0.9,COL.teal,-13.6,0,9.6);box(2.4,0.6,0.2,COL.teal,-13.6,0.45,10.0);box(0.2,0.35,0.9,COL.teal,-14.7,0.45,9.6);box(0.2,0.35,0.9,COL.teal,-12.5,0.45,9.6);addCol(-13.6,9.6,2.4,1);
+box(1,0.4,0.6,COL.desk,-11.2,0,9.2);addCol(-11.2,9.2,1,0.6);
+// entrance door
+const entr=box(0.1,2.5,1.7,0x8fd0ff,-14.95,0,7.2);box(0.14,0.15,1.9,COL.dark,-14.95,2.5,7.2);box(0.14,2.65,0.1,COL.dark,-14.95,0,6.3);box(0.14,2.65,0.1,COL.dark,-14.95,0,8.1);box(0.06,0.3,0.06,COL.metal,-14.88,1.0,7.9);
+// break room
+box(0.6,0.9,3.2,COL.white,14.6,0,-8.6);box(0.66,0.05,3.3,COL.desk,14.6,0.9,-8.6);addCol(14.6,-8.6,0.7,3.3);
+const micro=box(0.45,0.28,0.35,COL.dark,14.6,0.95,-9.6);
+const fridge=box(0.8,1.9,0.75,0xe9f1f7,14.5,0,-5.2);addCol(14.5,-5.2,0.8,0.8);box(0.05,0.5,0.06,COL.metal,14.08,1.1,-5.5);
+const vend=box(1.0,2.0,0.8,COL.coral,10.2,0,-10.5);addCol(10.2,-10.5,1,0.8);const vg=new THREE.Mesh(new THREE.PlaneGeometry(0.6,1.2),basic(0xfff3c4));vg.position.set(10.05,1.25,-10.09);scene.add(vg);for(let i=0;i<4;i++)for(let j=0;j<3;j++){const s=box(0.12,0.12,0.04,pick([COL.mus,COL.teal,0x8e7cff,0x3fae5a]),9.88+j*0.17,0.75+i*0.28,-10.08)}
+box(1.7,0.05,1.1,COL.white,12.8,0.75,-6.5);cyl(0.06,0.1,0.75,COL.metal,12.8,0,-6.5,null,10);addCol(12.8,-6.5,1.7,1.1);
+[[-0.9,0],[0.9,0],[0,-0.75],[0,0.75]].forEach(([dx,dz])=>{cyl(0.22,0.22,0.06,COL.mus,12.8+dx,0.45,-6.5+dz,null,12);cyl(0.03,0.03,0.45,COL.metal,12.8+dx,0,-6.5+dz,null,6)});
+const espresso=new THREE.Group();scene.add(espresso);box(0.45,0.5,0.4,0xc0392b,14.6,0.95,-7.8,espresso);box(0.3,0.08,0.3,COL.dark,14.6,1.45,-7.8,espresso);cyl(0.05,0.05,0.08,COL.white,14.45,0.95,-7.8,espresso,8);
+// water cooler & printer & cabinets
+const cooler=new THREE.Group();cooler.position.set(-7.2,0,-4.2);scene.add(cooler);box(0.45,1.0,0.45,COL.white,0,0,0,cooler);cyl(0.2,0.2,0.5,new THREE.MeshPhongMaterial({color:0x6fc8ff,transparent:true,opacity:0.6}),0,1.0,0,cooler,14);addCol(-7.2,-4.2,0.5,0.5);
+const printer=box(0.9,0.9,0.7,0xd8dbe6,6.8,0,-10.4);box(0.7,0.15,0.5,COL.dark,6.8,0.9,-10.4);addCol(6.8,-10.4,0.9,0.7);
+for(let i=0;i<3;i++){box(0.55,1.3,0.6,0x9aa5b8,0.2+i*0.6,0,-10.6);}addCol(0.8,-10.6,1.8,0.6);
+// management office
+const bigDesk=box(2.2,0.78,1.0,0x7a4a2a,12.5,0,8.4);addCol(12.5,8.4,2.2,1);box(0.7,0.42,0.05,COL.dark,12.5,0.85,8.2);
+const mgrChair=box(0.6,1.1,0.6,COL.coral,12.5,0,9.4);
+box(0.4,2.2,1.8,0x7a4a2a,14.7,0,5);addCol(14.7,5,0.45,1.8);for(let i=0;i<4;i++)for(let j=0;j<5;j++)box(0.25,0.32,0.12,pick([COL.coral,COL.teal,COL.mus,0x8e7cff]),14.5,0.3+i*0.5,4.3+j*0.3);
+box(2,0.45,0.85,0x8e7cff,10.6,0,10.3);box(2,0.55,0.2,0x8e7cff,10.6,0.45,10.65);addCol(10.6,10.3,2,0.9);
+const trophies=new THREE.Group();scene.add(trophies);
+for(let i=0;i<6;i++){const t=new THREE.Group();t.position.set(11.6+i*0.36,0.85,8.6);trophies.add(t);cyl(0.05,0.07,0.06,COL.dark,0,0,0,t,8);cyl(0.025,0.025,0.1,COL.mus,0,0.06,0,t,6);cyl(0.08,0.03,0.12,COL.mus,0,0.16,0,t,10);t.visible=false}
+// plants
+function plant(x,z,s,p){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s||1);(p||scene).add(g);cyl(0.2,0.15,0.35,COL.pot,0,0,0,g,12);for(let i=0;i<5;i++){const l=sph(0.22,pick([COL.plant,0x2f9a4a,0x5cc46d]),rnd(-0.1,0.1),0.55+i*0.12,rnd(-0.1,0.1),g,8);l.scale.set(1,1.3,1)}return g}
+plant(-14.4,2.8,1.2);plant(-8.6,10.4,1.2);plant(14.4,10.4,1.3);plant(9.6,-2.7,1);
+const plantsUp=new THREE.Group();scene.add(plantsUp);[[-7.5,-10.4],[-7.5,10.4],[7.8,10.4],[7.8,-6.5],[-10,-10.4],[-14.4,-10.4],[5.8,-0.4],[-5.8,0.4],[-9.5,2.5],[2,10.4],[-2,10.4]].forEach(([x,z])=>plant(x,z,rnd(0.8,1.2),plantsUp));
+// neon sign
+const neonTex=canvasTex(512,140,(g,w,h)=>{g.clearRect(0,0,w,h);g.shadowColor='#ff4fd8';g.shadowBlur=24;g.strokeStyle='#ff8ff0';g.lineWidth=7;g.font='700 86px Fredoka, sans-serif';g.textAlign='center';g.textBaseline='middle';g.strokeText('OPEN 9-5',w/2,h/2);g.fillStyle='#fff0fd';g.fillText('OPEN 9-5',w/2,h/2)});
+const neon=wallSign(neonTex,2.2,0.6,-14.92,2.25,9.6,Math.PI/2,true);
+// my-desk upgrade props
+const myProps=new THREE.Group();
+const pHeadset=new THREE.Group();myProps.add(pHeadset);{const t=new THREE.Mesh(new THREE.TorusGeometry(0.1,0.015,8,20,Math.PI),mat(COL.dark));t.position.set(-0.35,0.95,0.05);pHeadset.add(t);sph(0.04,COL.coral,-0.45,0.95,0.05,pHeadset,10);sph(0.04,COL.coral,-0.25,0.95,0.05,pHeadset,10);box(0.02,0.18,0.02,COL.metal,-0.35,0.76,0.05,pHeadset)}
+const pMon2=new THREE.Group();myProps.add(pMon2);box(0.5,0.32,0.04,COL.dark,0.48,1.0,0.22,pMon2).rotation.y=-0.35;{const s=new THREE.Mesh(new THREE.PlaneGeometry(0.44,0.26),basic(0x9cf2c7));s.position.set(0.47,1.16,0.195);s.rotation.y=Math.PI-0.35;pMon2.add(s);box(0.03,0.24,0.03,COL.dark,0.48,0.76,0.24,pMon2)}
+const pBinder=new THREE.Group();myProps.add(pBinder);box(0.26,0.06,0.32,0x8e7cff,-0.62,0.76,-0.08,pBinder);
+const pLamp=new THREE.Group();myProps.add(pLamp);cyl(0.05,0.07,0.06,COL.dark,0.68,0.76,0.24,pLamp,10);{const gl=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.055,0.22,12),basic(0xff5fae,{transparent:true,opacity:0.85}));gl.position.set(0.68,0.93,0.24);pLamp.add(gl);const bl=new THREE.Mesh(new THREE.SphereGeometry(0.025,8,6),basic(0xffd23c));bl.position.set(0.68,0.9,0.24);bl.name='blob';pLamp.add(bl)}cyl(0.035,0.05,0.04,COL.dark,0.68,1.04,0.24,pLamp,10);
+const arcade=new THREE.Group();scene.add(arcade);box(0.8,1.7,0.7,0x8e7cff,10.0,0,-2.6,arcade);{const as=new THREE.Mesh(new THREE.PlaneGeometry(0.55,0.42),basic(0x9cf2c7));as.position.set(10.0,1.3,-2.96);as.rotation.y=Math.PI;arcade.add(as);box(0.7,0.08,0.3,COL.dark,10.0,0.95,-3.0,arcade);sph(0.04,COL.coral,9.85,1.04,-3.05,arcade,8)}const arcadeCol=addCol(10.0,-2.6,0.8,0.7);
+const pLeads=new THREE.Group();myProps.add(pLeads);[[-0.3,1.3],[0.3,1.32],[0.36,1.0]].forEach(([x,y],i)=>{const n=new THREE.Mesh(new THREE.PlaneGeometry(0.08,0.08),basic(i%2?0xfff07a:0xffa6d9));n.position.set(x,y,0.168);n.rotation.y=Math.PI;pLeads.add(n)});
+// ring marker
+const ringMk=new THREE.Mesh(new THREE.TorusGeometry(0.45,0.05,8,30),basic(0xffd23c));ringMk.rotation.x=Math.PI/2;ringMk.position.y=0.05;scene.add(ringMk);
+
+/* ================= characters ================= */
+const SKIN=[0xf5d0b0,0xe0a87c,0xb97a50,0x8a5533,0x5e3a22,0xf1c27d];
+const HAIR=[0x2b1b0e,0x5a3214,0xe6c35c,0xb03a2e,0x1d1a2f,0xd9d9d9,0x8e7cff];
+const SHIRT=[COL.coral,COL.teal,COL.mus,0x8e7cff,0x3fae5a,0xffffff,0x4aa3ff,0xff8fc7];
+function makeChar(o){o=o||{};const g=new THREE.Group();g.scale.setScalar(o.scale||0.85);
+  const skin=o.skin??pick(SKIN),shirt=o.shirt??pick(SHIRT),pants=o.pants??pick([0x2b2d42,0x3b4a7a,0x6b4f3a,0x444]),hair=o.hair??pick(HAIR);
+  const hips=new THREE.Group();hips.position.y=0.86;g.add(hips);
+  const leg=sx=>{const p=new THREE.Group();p.position.x=sx;hips.add(p);const m=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.08,0.8,10),mat(pants));m.position.y=-0.4;m.castShadow=true;p.add(m);const s=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.08,0.26),mat(0x2b2d42));s.position.set(0,-0.82,0.05);s.castShadow=true;p.add(s);return p};
+  const lL=leg(-0.11),lR=leg(0.11);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.26,0.62,14),mat(shirt));torso.position.y=0.31;torso.castShadow=true;hips.add(torso);
+  const sh=new THREE.Mesh(new THREE.SphereGeometry(0.22,14,10),mat(shirt));sh.scale.set(1.05,0.5,0.95);sh.position.y=0.62;hips.add(sh);const belt=new THREE.Mesh(new THREE.CylinderGeometry(0.262,0.262,0.06,14),mat(0x2b2d42));belt.position.y=0.03;hips.add(belt);
+  const arm=sx=>{const p=new THREE.Group();p.position.set(sx,0.58,0);hips.add(p);const m=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.06,0.52,8),mat(shirt));m.position.y=-0.26;m.castShadow=true;p.add(m);const h=new THREE.Mesh(new THREE.SphereGeometry(0.075,10,8),mat(skin));h.position.y=-0.55;p.add(h);return p};
+  const aL=arm(-0.3),aR=arm(0.3);
+  const head=new THREE.Group();head.position.y=0.98;hips.add(head);
+  const hd=new THREE.Mesh(new THREE.SphereGeometry(0.26,18,14),mat(skin));hd.castShadow=true;head.add(hd);
+  const eyes=[];[-1,1].forEach(s=>{const eg=new THREE.Group();eg.position.set(s*0.095,0.04,0.215);head.add(eg);eyes.push(eg);eg.add(new THREE.Mesh(new THREE.SphereGeometry(0.065,10,8),basic(0xffffff)));const pu=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,6),basic(0x1d1a2f));pu.position.z=0.055;eg.add(pu);const br=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.024,0.03),mat(hair));br.position.set(s*0.095,0.135,0.228);br.rotation.z=-s*0.15;head.add(br);const ear=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,6),mat(skin));ear.position.set(s*0.255,0,0);ear.scale.set(0.55,1,1);head.add(ear)});
+  const no=new THREE.Mesh(new THREE.SphereGeometry(0.04,8,6),mat(skin));no.position.set(0,-0.02,0.26);head.add(no);
+  const mo=new THREE.Mesh(new THREE.TorusGeometry(0.06,0.014,6,12,Math.PI),basic(0x7a2a2a));mo.position.set(0,-0.1,0.235);mo.rotation.z=Math.PI;head.add(mo);
+  const hr=new THREE.Mesh(new THREE.SphereGeometry(0.275,16,10,0,Math.PI*2,0,Math.PI*0.5),mat(hair));hr.rotation.x=-0.25;hr.position.y=0.02;head.add(hr);
+  if(Math.random()<0.4){const bun=new THREE.Mesh(new THREE.SphereGeometry(0.11,10,8),mat(hair));bun.position.set(0,0.2,-0.18);head.add(bun)}
+  if(o.headset!==false&&Math.random()<0.6){const hs=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.018,6,20,Math.PI),mat(COL.dark));hs.position.y=0.03;head.add(hs);const mic=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.02,0.18),mat(COL.dark));mic.position.set(0.26,-0.1,0.1);head.add(mic)}
+  return{g,hips,lL,lR,aL,aR,head,eyes,phase:Math.random()*10}}
+function blink(c,t){if(!c.eyes)return;const b=((t*0.6+c.phase)%4.3)<0.13;for(const e of c.eyes)e.scale.y=b?0.12:1}
+function sitPose(c){c.hips.position.y=0.5;c.lL.rotation.x=c.lR.rotation.x=-Math.PI/2}
+function animWalk(c,t,amt){const s=Math.sin(t*9)*0.6*amt;c.lL.rotation.x=s;c.lR.rotation.x=-s;c.aL.rotation.x=-s*0.8;c.aR.rotation.x=s*0.8;c.hips.position.y=0.86+Math.abs(Math.cos(t*9))*0.03*amt}
+function animType(c,t,onPhone){if(onPhone){c.aR.rotation.x=-2.4;c.aR.rotation.z=0.5;c.aL.rotation.x=-1.1+Math.sin(t*10)*0.08;c.head.rotation.y=Math.sin(t*0.8)*0.2}else{c.aR.rotation.z=0;c.aL.rotation.x=-1.15+Math.sin(t*14)*0.1;c.aR.rotation.x=-1.15+Math.cos(t*13)*0.1;c.head.rotation.y=Math.sin(t*0.5)*0.15}c.head.position.y=0.98+Math.sin(t*2)*0.01}
+const seated=[];
+function seatAt(desk,o,info){const c=makeChar(o);sitPose(c);c.g.position.set(0,0,-0.95);desk.g.add(c.g);const s={c,info,phone:false,next:rnd(2,8)};seated.push(s);return s}
+for(let i=4;i<8;i++)seatAt(desks[i],{},COWORKERS[i-4]);for(let i=8;i<16;i++)seatAt(desks[i],{},COWORKERS[i-1]);
+const recDesk={g:new THREE.Group()};recDesk.g.position.set(-11.6,0,5.0);recDesk.g.rotation.y=Math.PI;scene.add(recDesk.g);seatAt(recDesk,{shirt:0x8e7cff},COWORKERS[4]).c.g.position.z=-0.15;
+const internChars=internDesks.map(d=>{const s=seatAt(d,{shirt:0x4aa3ff,scale:0.78},{n:'Intern',r:'Unpaid, overcaffeinated, enthusiastic.'});s.c.g.visible=false;return s});
+const internSigns=internDesks.map(d=>{const t=canvasTex(256,96,(g,w,h)=>{g.fillStyle='#fff8d6';g.fillRect(0,0,w,h);g.strokeStyle='#1d1a2f';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#1d1a2f';g.font='700 34px Fredoka, sans-serif';g.textAlign='center';g.fillText('INTERN',w/2,42);g.font='500 22px Fredoka, sans-serif';g.fillText('desk available',w/2,74)});const m=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.19),new THREE.MeshToonMaterial({map:t,gradientMap:grad}));m.position.set(0,0.86,0.25);d.g.add(m);return m});
+const WAY=[[-7,-3.6],[7.6,-3.6],[8.2,-5],[11.4,-5],[11.4,-8.6,1],[11.4,-5],[8.2,-5],[7.6,3.6],[-7,3.6],[-9.8,1.6,1]];
+const walkers=[{info:COWORKERS[5],i:0},{info:COWORKERS[6],i:5},{info:COWORKERS[15],i:2},{info:COWORKERS[16],i:8}].map(w=>{const c=makeChar({});scene.add(c.g);const p=WAY[w.i];c.g.position.set(p[0],0,p[1]);return Object.assign(w,{c,wait:0,t:Math.random()*5})});
+const bubbles=[];
+function wrapText(t,n){const out=[];let line='';for(const w of String(t).split(/\s+/)){if((line+' '+w).trim().length>n&&line){out.push(line);line=w}else line=(line+' '+w).trim()}if(line)out.push(line);return out}
+function bubble(obj,text,dur,col){if(!obj||!obj.visible)return;const wp=new THREE.Vector3();obj.getWorldPosition(wp);if(Math.hypot(wp.x-P.x,wp.z-P.z)>17)return;
+  for(let i=bubbles.length-1;i>=0;i--)if(bubbles[i].obj===obj){obj.remove(bubbles[i].s);bubbles.splice(i,1)}
+  if(bubbles.length>7){const b=bubbles.shift();b.obj.remove(b.s)}
+  const L=wrapText(text,22).slice(0,3),W=320,H=34+L.length*34;const tex=canvasTex(W,H+18,g=>{g.fillStyle=col||'#ffffff';g.strokeStyle='#1d1a2f';g.lineWidth=5;rrect(g,4,4,W-8,H,18);g.fill();g.stroke();g.beginPath();g.moveTo(W/2-12,H+2);g.lineTo(W/2,H+16);g.lineTo(W/2+12,H+2);g.closePath();g.fill();g.stroke();g.fillStyle='#1d1a2f';g.font='600 26px Fredoka, sans-serif';g.textAlign='center';L.forEach((l,i)=>g.fillText(l,W/2,40+i*34))});
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:true}));const sc=1.5;sp.scale.set(sc,sc*(H+18)/W,1);sp.position.y=2.95;obj.add(sp);bubbles.push({s:sp,obj,until:now()+(dur||3)*1000})}
+function updBubbles(){const t=now();for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];if(t>b.until){b.obj.remove(b.s);try{b.s.material.map.dispose();b.s.material.dispose()}catch(e){}bubbles.splice(i,1)}}}
+function endMode(s){s.mode=null;sitPose(s.c);s.c.aL.rotation.z=s.c.aR.rotation.z=0}
+function npcCheer(s){s.mode='cheer';s.mt=2.6;s.c.hips.position.y=0.86;s.c.lL.rotation.x=s.c.lR.rotation.x=0;bubble(s.c.g,pick(CHEER_LINES),2.8,'#fff3c4');snd.cheer()}
+function npcRage(s){s.mode='rage';s.mt=2.2;bubble(s.c.g,pick(RAGE_LINES),2.6,'#ffe1dc');snd.grumble()}
+function nearOf(s,n){const a=new THREE.Vector3(),b=new THREE.Vector3();s.c.g.getWorldPosition(a);return seated.filter(o=>o!==s&&o.c.g.visible&&!o.mode).map(o=>{o.c.g.getWorldPosition(b);return[o,a.distanceTo(b)]}).sort((x,y)=>x[1]-y[1]).slice(0,n).map(x=>x[0])}
+function nearPlayer(n){const b=new THREE.Vector3();return seated.filter(o=>o.c.g.visible&&!o.mode).map(o=>{o.c.g.getWorldPosition(b);return[o,Math.hypot(b.x-P.x,b.z-P.z)]}).sort((x,y)=>x[1]-y[1]).slice(0,n).map(x=>x[0])}
+function walkStep(c,tx,tz,dt,sp,tt){const p=c.g.position,dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);if(d<0.08)return 0;const st=Math.min(d,sp*dt);p.x+=dx/d*st;p.z+=dz/d*st;let diff=Math.atan2(dx,dz)-c.g.rotation.y;diff=Math.atan2(Math.sin(diff),Math.cos(diff));c.g.rotation.y+=diff*Math.min(1,dt*8);animWalk(c,tt,1);return d}
+function idlePose(c,t){c.lL.rotation.x=c.lR.rotation.x=c.aL.rotation.x=c.aR.rotation.x=0;c.hips.position.y=0.86;c.head.rotation.y=Math.sin(t)*0.4}
+/* the boss walks the floor */
+const MGR_WAY=[[-6.6,-3.6],[0,-3.6],[6.6,-3.6],[7.2,0],[6.6,3.6],[0,3.6],[-6.6,3.6],[-7.2,0]];
+const mgr=(()=>{const c=makeChar({shirt:0xffffff,pants:0x3d3f63,skin:0xf2b8a0,hair:0x9a9a9a,headset:false,scale:0.98});scene.add(c.g);
+  const tie=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.36,0.03),mat(COL.coral));tie.position.set(0,0.4,0.27);c.hips.add(tie);
+  const belly=new THREE.Mesh(new THREE.SphereGeometry(0.27,14,10),mat(0xffffff));belly.position.set(0,0.26,0.08);c.hips.add(belly);
+  const mus=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.06,0.05),mat(0x5a3214));mus.position.set(0,-0.06,0.26);c.head.add(mus);
+  const lab=labelSprite('Mr. Bigsby (boss)','#ffc93c');lab.position.y=2.55;c.g.add(lab);c.g.position.set(-6.6,0,-3.6);return{c,i:0,wait:3,t:0,goto:null,rant:false}})();
+function updMgr(dt,t){const m=mgr;m.t+=dt;blink(m.c,t);
+  if(m.goto){const d=walkStep(m.c,m.goto.x,m.goto.z,dt,1.8,m.t);if(!d){const cb=m.goto.cb;m.goto=null;m.wait=4;idlePose(m.c,t);if(cb)cb()}return}
+  if(m.wait>0){m.wait-=dt;idlePose(m.c,t);return}
+  const tg=MGR_WAY[(m.i+1)%MGR_WAY.length];if(!walkStep(m.c,tg[0],tg[1],dt,1.1,m.t)){m.i=(m.i+1)%MGR_WAY.length;m.wait=rnd(1.5,4);const p=m.c.g.position,dp=Math.hypot(p.x-P.x,p.z-P.z);
+    if(m.rant){m.rant=false;const v=nearOf({c:m.c},1)[0];bubble(m.c.g,pick(['GUS! NUMBERS!','Is that a NAP I see?!','Less snacking, more DIALING!','Who brought a ferret to work?!']),3.2,'#ffe1dc');if(v)setTimeout(()=>bubble(v.c.g,pick(['Sorry, boss!','I was just resting my eyes!','It\u2019s an emotional support ferret!']),2.6),1200)}
+    else if(dp<4.5&&started)bubble(m.c.g,S.earnedToday>=quota(S.day)?'Quota hit! Keep it coming, '+nick()+'!':nick()+', you\u2019re at '+fmt(S.earnedToday)+' of '+fmt(quota(S.day))+'. TICK TOCK!',3.4);
+    else if(Math.random()<0.35)bubble(m.c.g,pick(MGR_LINES),3)}}
+function mgrInspect(){const d=deskOf(),s=d.seat,dx=s.x-d.g.position.x,dz=s.z-d.g.position.z,l=Math.hypot(dx,dz)||1;mgr.goto={x:s.x+dx/l*0.9,z:s.z+dz/l*0.9,cb:()=>bubble(mgr.c.g,nearDesk()?'Good, good. Hard at work, I see!':'Where is '+nick()+'?! THIS DESK IS EMPTY!',3.5,'#fff3c4')}}
+let nextEv=0;
+function officeEvent(){const vis=seated.filter(s=>s.c.g.visible&&!s.mode);if(!vis.length)return;const r=Math.random();
+  if(r<0.3){const s=pick(vis);npcCheer(s);nearOf(s,2).forEach((o,i)=>setTimeout(()=>bubble(o.c.g,pick(REACT_GOOD),2.4),600+i*600))}
+  else if(r<0.5){const s=pick(vis);npcRage(s);const o=nearOf(s,1)[0];if(o)setTimeout(()=>bubble(o.c.g,pick(REACT_BAD),2.2),900)}
+  else if(r<0.72){const a=pick(vis),b=nearOf(a,1)[0];bubble(a.c.g,pick(CHAT_LINES),3.4);if(b)setTimeout(()=>bubble(b.c.g,pick(['Ha! Classic.','Don\u2019t get me started.','Not again...','I KNEW it.','You too?!']),2.8),1700)}
+  else if(r<0.86)mgr.rant=true;
+  else{toast('PA: '+pick(PA_LINES));snd.click()}}
+function updNPC(dt,t){updBubbles();updMgr(dt,t);
+  for(const s of seated){if(!s.c.g.visible)continue;const tt=t+s.c.phase;blink(s.c,tt);
+    if(s.mode==='cheer'){s.mt-=dt;s.c.hips.position.y=0.86+Math.abs(Math.sin(tt*10))*0.09;s.c.aL.rotation.x=s.c.aR.rotation.x=-2.8+Math.sin(tt*14)*0.3;s.c.aL.rotation.z=-0.35;s.c.aR.rotation.z=0.35;if(s.mt<=0)endMode(s);continue}
+    if(s.mode==='rage'){s.mt-=dt;s.c.aL.rotation.x=s.c.aR.rotation.x=-1.6+Math.abs(Math.sin(tt*12))*0.9;s.c.head.rotation.y=Math.sin(tt*22)*0.18;if(s.mt<=0)endMode(s);continue}
+    s.next-=dt;if(s.next<0){s.phone=!s.phone&&Math.random()<0.55;s.next=rnd(4,12);if(s.phone&&Math.random()<0.45)bubble(s.c.g,pick(PHONE_LINES),3.4)}animType(s.c,tt,s.phone)}
+  for(const w of walkers){blink(w.c,t+w.c.phase);if(w.wait>0){w.wait-=dt;w.c.lL.rotation.x=w.c.lR.rotation.x=w.c.aL.rotation.x=w.c.aR.rotation.x=0;w.c.hips.position.y=0.86;w.c.head.rotation.y=Math.sin(t)*0.4;continue}
+    const tg=WAY[(w.i+1)%WAY.length],p=w.c.g.position,dx=tg[0]-p.x,dz=tg[1]-p.z,d=Math.hypot(dx,dz);
+    if(d<0.08){w.i=(w.i+1)%WAY.length;if(tg[2]){w.wait=rnd(3,7);if(Math.random()<0.6)bubble(w.c.g,pick(CHAT_LINES),3.2)}continue}
+    const sp=Math.min(d,1.25*dt);p.x+=dx/d*sp;p.z+=dz/d*sp;const ry=Math.atan2(dx,dz);let diff=ry-w.c.g.rotation.y;diff=Math.atan2(Math.sin(diff),Math.cos(diff));w.c.g.rotation.y+=diff*Math.min(1,dt*8);w.t+=dt;animWalk(w.c,w.t,1)}}
+
+/* ================= interaction ================= */
+const acts=[];
+function act(o,label,fn,cond){o.userData.act={label,fn,cond};acts.push(o)}
+let myDesk=0;
+const deskOf=()=>desks[myDesk];
+desks.forEach((d,i)=>{const isMe=()=>i===myDesk;if(i<4)act(d.ch,'Sit down',()=>sitDown(),()=>isMe()&&!seatedMe);act(d.mon,'Use computer',()=>openPC(),isMe);act(d.kb,'Use computer',()=>openPC(),isMe);act(d.ph,'Answer phone',()=>answer(),()=>isMe()&&call&&call.state==='ringing')});
+act(espresso,'Drink espresso (+25% for 90 s)',()=>{if(boostUntil>now()){toast('Already buzzing. Wait for it to wear off.');return}if(now()<coffeeCD){toast('Machine is brewing… try again in '+Math.ceil((coffeeCD-now())/1000)+' s');return}boostUntil=now()+90000;coffeeCD=now()+150000;snd.slurp();toast('Espresso rush! +25% on sales for 90 s','good')},()=>!!S.up.espresso);
+act(arcade,'Play arcade (next caller extra interested)',()=>{if(S.arcadeBuff){toast('You\u2019re already pumped up for the next call.');return}S.arcadeBuff=true;snd.buy();toast('High score! Your next caller starts extra interested.','good');save()},()=>!!S.up.arcade);
+act(vend,'Buy snack ($3, next sale +10%)',()=>{if(S.money<3){snd.error();toast('Not enough cash','bad');return}S.money-=3;S.snack=1;snd.buy();toast('Crunch. Your next sale pays 10% more.','good');save();refreshHUD()});
+act(cooler,'Water cooler gossip',()=>{snd.click();toast(pick(GOSSIP))});
+act(wb,'Leaderboard',()=>{openPC('stats')});
+act(fridge,'Open fridge',()=>{snd.click();toast(pick(['Someone labeled every yogurt "DANA. DO NOT."','A single sad pickle stares back.','Brenda’s lunch has a padlock on it.']))});
+act(micro,'Microwave',()=>{snd.click();toast('Somebody microwaved fish. The whole floor knows.')});
+act(printer,'Printer',()=>{snd.error();toast('PC LOAD LETTER. Classic.')});
+act(entr,'Exit',()=>{toast(phase==='work'?'Nice try. Clock out from your computer first.':'Grab your coat tomorrow.')});
+act(doorMesh,'Management office',()=>{if(S.up.corner){toast('Your corner office. Very fancy.')}else{snd.error();toast('Locked. Buy the Corner Office upgrade to move in.','bad')}});
+act(bigDesk,'Your big desk',()=>{if(S.up.corner)openPC();});
+const ray=new THREE.Raycaster();ray.far=2.7;const ctr=new THREE.Vector2(0,0);
+let target=null;
+function findTarget(){ray.setFromCamera(ctr,camera);const hits=ray.intersectObjects(acts,true);for(const h of hits){let o=h.object;while(o&&!o.userData.act)o=o.parent;if(o&&o.userData.act){const a=o.userData.act;if(!a.cond||a.cond())return a;return null}}return null}
+
+/* ================= player & controls ================= */
+const P={x:-11.5,z:7,yaw:-Math.PI/2+0.35,pitch:-0.05,moved:0,bob:0,step:0};
+const keys={};let joy={x:0,y:0},paused=false,locked=false;
+const overlayOpen=()=>['#pc','#call','#pause','#summary','#boss'].some(s=>$(s).classList.contains('on'));
+function blocked(x,z){const r=0.3;for(const c of cols){if(!c.on)continue;const nx=clamp(x,c.x1,c.x2),nz=clamp(z,c.z1,c.z2);if((x-nx)**2+(z-nz)**2<r*r)return true}return false}
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Escape')e.target.blur();return}keys[e.code]=true;
+  if((e.code==='KeyQ'||e.code==='Space')&&started&&!overlayOpen()&&seatedMe){e.preventDefault();standUp()}
+  if(e.code==='KeyG'&&started&&!overlayOpen())wave();
+  if(e.code==='KeyE'&&started&&!overlayOpen()){if(target)target.fn();else if(call&&call.state==='ringing'&&nearDesk())answer()}
+  if(e.code==='Escape'){if($('#pc').classList.contains('on'))closePC();else if($('#pause').classList.contains('on'))setPause(false);else if(started&&!overlayOpen())setPause(true)}});
+addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+const look=(dx,dy)=>{const s=0.0026*S.opt.sens;P.yaw-=dx*s;P.pitch=clamp(P.pitch-dy*s,-1.35,1.35)};
+let joyId=null,joyO=null,lookId=null,lookLast=null,mouseDrag=false;
+stage.addEventListener('pointerdown',e=>{if(!started||overlayOpen())return;snd.resume();
+  if(e.pointerType==='mouse'){if(!locked&&stage.requestPointerLock){try{const r=stage.requestPointerLock();if(r&&r.catch)r.catch(()=>{mouseDrag=true})}catch(err){}}mouseDrag=true;lookLast=[e.clientX,e.clientY];return}
+  if(e.clientX<innerWidth*0.45&&joyId===null){joyId=e.pointerId;joyO=[e.clientX,e.clientY];const j=$('#joy');j.style.left=(e.clientX-62)+'px';j.style.top=(e.clientY-62)+'px';j.style.bottom='auto'}
+  else if(lookId===null){lookId=e.pointerId;lookLast=[e.clientX,e.clientY]}
+  try{stage.setPointerCapture(e.pointerId)}catch(err){}});
+stage.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(locked)look(e.movementX,e.movementY);else if(mouseDrag&&e.buttons&&lookLast){look(e.clientX-lookLast[0],e.clientY-lookLast[1]);lookLast=[e.clientX,e.clientY]}return}
+  if(e.pointerId===joyId){let dx=e.clientX-joyO[0],dy=e.clientY-joyO[1];const d=Math.hypot(dx,dy),m=50;if(d>m){dx=dx/d*m;dy=dy/d*m}joy={x:dx/m,y:dy/m};$('#joyKnob').style.transform=`translate(${dx}px,${dy}px)`}
+  else if(e.pointerId===lookId){look((e.clientX-lookLast[0])*1.5,(e.clientY-lookLast[1])*1.5);lookLast=[e.clientX,e.clientY]}});
+const endPtr=e=>{if(e.pointerId===joyId){joyId=null;joy={x:0,y:0};$('#joyKnob').style.transform='';const j=$('#joy');j.style.left='';j.style.top='';j.style.bottom=''}if(e.pointerId===lookId)lookId=null;if(e.pointerType==='mouse')lookLast=null};
+stage.addEventListener('pointerup',endPtr);stage.addEventListener('pointercancel',endPtr);
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===stage;if(!locked&&started&&!overlayOpen()&&!mouseDrag)setPause(true)});
+const unlock=()=>{if(document.pointerLockElement){try{document.exitPointerLock()}catch(e){}}};
+$('#useBtn').addEventListener('click',()=>{snd.resume();if(overlayOpen())return;if(target)target.fn();else if(call&&call.state==='ringing'&&nearDesk())answer();else if(seatedMe)standUp();else toast('Point the dot at something to use it.')});
+const nearDesk=()=>{const s=deskOf().seat;return Math.hypot(P.x-s.x,P.z-s.z)<2.6};
+
+let seatedMe=false,seatYaw=0;const camT=new THREE.Vector3();
+function seatCam(){const d=deskOf();return new THREE.Vector3(0,1.22,-0.92).applyMatrix4(d.g.matrixWorld)}
+function sitDown(){if(seatedMe)return;const d=deskOf();seatedMe=true;P.x=d.seat.x;P.z=d.seat.z;seatYaw=d.g.rotation.y+Math.PI;P.yaw=seatYaw;P.pitch=-0.28;snd.click();if(S.tut===2)toast('Now point at your monitor and '+(TOUCH?'tap USE':'press E')+'.')}
+function standUp(){if(!seatedMe)return;seatedMe=false;const s=deskOf().seat;P.x=s.x;P.z=s.z;P.pitch=-0.05;snd.click()}
+function updPlayer(dt){
+  if(seatedMe){let wantMove=false;if(!overlayOpen()&&!paused){wantMove=keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.ArrowUp||keys.ArrowDown||Math.hypot(joy.x,joy.y)>0.5}
+    if(wantMove&&!(call&&call.state==='live')){standUp()}else{let dy=P.yaw-seatYaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));P.yaw=seatYaw+clamp(dy,-1.5,1.5);P.pitch=clamp(P.pitch,-1.1,0.6);camera.position.lerp(seatCam(),Math.min(1,dt*8));camera.rotation.set(P.pitch,P.yaw,0);return}}
+  let mx=0,mz=0;if(!overlayOpen()&&!paused){if(keys.KeyW||keys.ArrowUp)mz+=1;if(keys.KeyS||keys.ArrowDown)mz-=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;mx+=joy.x;mz-=joy.y}
+  const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
+  const sp=(keys.ShiftLeft||keys.ShiftRight?5:3.1)*dt,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
+  const dx=(fx*mz+rx*mx)*sp,dz=(fz*mz+rz*mx)*sp;const ox=P.x,oz=P.z;
+  if(!blocked(P.x+dx,P.z))P.x+=dx;if(!blocked(P.x,P.z+dz))P.z+=dz;
+  const moved=Math.hypot(P.x-ox,P.z-oz);P.moved+=moved;P.step+=moved;if(P.step>0.75){P.step=0;snd.step()}
+  if(moved>0.001)P.bob+=dt*10;
+  camT.set(P.x,1.6+Math.sin(P.bob)*0.035*(moved>0.001?1:0),P.z);if(camera.position.distanceTo(camT)>0.25)camera.position.lerp(camT,Math.min(1,dt*10));else camera.position.copy(camT);camera.rotation.set(P.pitch,P.yaw,0)}
+
+/* ================= remote players (room) ================= */
+const remotes=new Map();
+function labelSprite(text,bg){const t=canvasTex(256,64,(g,w,h)=>{g.fillStyle=bg||'#ffffff';rrect(g,4,6,w-8,h-12,18);g.fill();g.lineWidth=5;g.strokeStyle='#1d1a2f';g.stroke();g.fillStyle='#1d1a2f';g.font='600 28px Fredoka, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+1)});const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:true}));s.scale.set(1.0,0.25,1);return s}
+function makeRemote(peer,pr){const h=hash(peer);const c=makeChar({shirt:SHIRT[h%SHIRT.length],skin:SKIN[(h>>3)%SKIN.length],hair:HAIR[(h>>6)%HAIR.length],headset:true});scene.add(c.g);const name=String(pr.n||'Coworker').slice(0,16);const lab=labelSprite(name);lab.position.y=2.55;c.g.add(lab);c.g.position.set(+pr.x||0,0,+pr.z||0);return{c,lab,name,data:pr,t:0}}
+let peerCount=0;
+function setupRoom(){const R=activeRoom||cap.room;if(!R)return;try{if(roomUnsub)roomUnsub()}catch(e){}try{roomUnsub=R.onPeers(ch=>syncPeers(ch.peers),()=>{})}catch(e){}}
+function syncPeers(list){const seen=new Set();let me=null;
+  for(const p of list){if(p.sameTab){me=p;continue}if(p.kind!=='viewer'||p.isMe)continue;const pr=p.presence||{};if(typeof pr.x!=='number'||typeof pr.z!=='number')continue;seen.add(p.peer);let r=remotes.get(p.peer);if(!r){r=makeRemote(p.peer,pr);remotes.set(p.peer,r)}const nm=String(pr.n||'Coworker').slice(0,16);const lt=nm+' \u00b7 '+fmt(+pr.t||0);if(lt!==r.lt&&(!r.ltAt||Date.now()-r.ltAt>3000||nm!==r.name)){r.c.g.remove(r.lab);r.lab=labelSprite(lt);r.lab.position.y=2.55;r.c.g.add(r.lab);r.name=nm;r.lt=lt;r.ltAt=Date.now()}if(pr.w&&pr.w!==r.wv){r.wv=pr.w;r.waveT=2.5;bubble(r.c.g,'Hey!',2.2,'#d6f7e6')}if(pr.q&&pr.qi!==r.qi){r.qi=pr.qi;if(r.seen)peerLines.push({t:String(pr.q).slice(0,160),n:nm,o:'',peer:true});peerLines=peerLines.slice(-40)}r.seen=true;r.data=pr;r.peer=p.peer}
+  for(const [k,r] of remotes)if(!seen.has(k)){scene.remove(r.c.g);remotes.delete(k)}
+  peerCount=remotes.size;
+  if(me&&!(call&&call.state!=='ringing')){const clash=[...remotes.values()].some(r=>+r.data.d===myDesk&&String(r.peer)<String(me.peer));if(clash){const taken=new Set([...remotes.values()].map(r=>+r.data.d));for(let i=0;i<4;i++)if(!taken.has(i)){setDesk(i);toast('A coworker took that desk. Desk '+(i+1)+' is yours today.');break}}}
+  updateOnline();drawBoard()}
+function updRemotes(dt,t){for(const r of remotes.values()){const d=r.data,p=r.c.g.position;blink(r.c,t+r.c.phase);
+  const dk=desks[+d.d];if(d.s&&dk&&+d.d<4){const cw=new THREE.Vector3(0,0,-0.95).applyMatrix4(dk.g.matrixWorld);p.x+=(cw.x-p.x)*Math.min(1,dt*8);p.z+=(cw.z-p.z)*Math.min(1,dt*8);r.c.g.rotation.y=dk.g.rotation.y;sitPose(r.c);if(r.waveT>0){r.waveT-=dt;r.c.aR.rotation.x=-2.6;r.c.aR.rotation.z=0.4+Math.sin(t*14)*0.4}else animType(r.c,t,!!d.c);continue}
+  if(r.c.hips.position.y<0.8){r.c.hips.position.y=0.86;r.c.lL.rotation.x=r.c.lR.rotation.x=0}
+  const tx=+d.x||0,tz=+d.z||0;const dist=Math.hypot(tx-p.x,tz-p.z);const k=Math.min(1,dt*8);p.x+=(tx-p.x)*k;p.z+=(tz-p.z)*k;let diff=(+d.ry||0)-r.c.g.rotation.y;diff=Math.atan2(Math.sin(diff),Math.cos(diff));r.c.g.rotation.y+=diff*k;r.t+=dt;
+  if(r.waveT>0){r.waveT-=dt;r.c.aR.rotation.x=-2.6;r.c.aR.rotation.z=0.4+Math.sin(t*14)*0.4}else if(d.c){r.c.aR.rotation.x=-2.4;r.c.aR.rotation.z=0.5}else r.c.aR.rotation.z=0;
+  if(dist>0.03)animWalk(r.c,r.t,1);else{r.c.lL.rotation.x=r.c.lR.rotation.x=0;r.c.aL.rotation.x=0;if(!d.c)r.c.aR.rotation.x=0;r.c.hips.position.y=0.86}}}
+let presT=0;
+function sendPresence(){const R=activeRoom||cap.room;if(!R)return;try{R.presence({x:+P.x.toFixed(2),z:+P.z.toFixed(2),ry:+(P.yaw+Math.PI).toFixed(2),n:nick(),m:Math.round(S.money),t:Math.round(S.total),c:call&&call.state==='live'?1:0,d:myDesk,day:S.day,q:lastQ,qi,s:seatedMe?1:0,w:waveAt}).catch(()=>{})}catch(e){}}
+let waveAt=0;
+function wave(){waveAt=Date.now();snd.click();toast('You waved!');const o=nearPlayer(1)[0];if(o)setTimeout(()=>bubble(o.c.g,pick(['Hi!','Hey hey!','Oh, hi!','*waves back*']),2.2),600)}
+function updateOnline(){const R=activeRoom||cap.room;let t;if(!R)t='Multiplayer offline';else{const con=typeof R.connected==='function'?R.connected():true;t=!con?'Connecting to the office\u2026':peerCount?(peerCount+1)+' on the floor':'Only you here (invite friends!)'}$('#online').textContent=t}
+function leaderRows(){const m=new Map();board.forEach(b=>m.set('db:'+b.id,{n:b.n,t:b.t,me:b.n===nick()}));for(const r of remotes.values())m.set('p:'+r.peer,{n:r.name,t:+r.data.t||0,live:true});
+  const rows=[...m.values()].filter(r=>!r.me);rows.push({n:nick()+' (you)',t:Math.round(S.total),me:true,live:true});
+  const ded=[];rows.sort((a,b)=>b.t-a.t).forEach(r=>{if(!ded.some(x=>x.n===r.n&&!r.me&&!x.me))ded.push(r)});return ded}
+function setDesk(i){myDesk=i;deskOf().g.add(myProps);desks.forEach((d,k)=>{d.scr.material.map=k===i?myScrTex:null;d.scr.material.color.set(k===i?0xffffff:(k<4?0x6fd6ff:d.scr.material.color.getHex()));d.scr.material.needsUpdate=true});applyVisuals()}
+
+/* ================= HUD ================= */
+function toast(msg,kind){const d=document.createElement('div');d.className='chip toast'+(kind?' '+kind:'');d.textContent=msg;const c=$('#toasts');c.appendChild(d);while(c.children.length>3)c.firstChild.remove();setTimeout(()=>d.remove(),3600)}
+const clockStr=()=>{const m=9*60+Math.floor(Math.min(S.dayT,DAY_LEN)/DAY_LEN*480);let h=Math.floor(m/60),mm=m%60;const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(mm).padStart(2,'0')+' '+ap};
+function refreshHUD(){const q=quota(S.day);const mo=$('#money');mo.textContent=fmt(S.money);mo.classList.toggle('neg',S.money<0);$('#day').textContent='Day '+S.day;$('#clock').textContent=clockStr();$('#qfill').style.width=clamp(S.earnedToday/q*100,0,100)+'%';$('#qtxt').textContent=fmt(S.earnedToday)+' / '+fmt(q)+' quota'+(S.earnedToday>=q?' ✔':'');$('#rank').textContent=RANKS[rankIdx(S.total)][1];
+  const b=boostUntil>now();$('#boost').style.display=b?'block':'none';if(b)$('#boost').textContent='Espresso rush +25% ('+Math.ceil((boostUntil-now())/1000)+' s)'}
+const TUT=[
+  ()=>TOUCH?'Welcome to your first day! Drag the left side of the screen to walk and the right side to look around.':'Welcome to your first day! Click the screen, then walk with WASD and look with the mouse. Shift runs.',
+  ()=>'Find your desk on the main floor. Follow the glowing yellow ring.',
+  ()=>'Sit in your chair (point at it and '+(TOUCH?'tap USE':'press E')+'), then point at your monitor to open your computer.',
+  ()=>'Close the computer. Your phone is about to ring: answer it!',
+  ()=>'1) Get to know the caller and build trust. 2) Tap Start pitch and sell them your product. 3) Tap Close the deal and send an order. Talk with the mic or type!',
+  ()=>'First call done! Hit your daily quota before 5:00 PM. Spend cash on Upgrades in your computer. Each one changes the game.'];
+function setTut(n){S.tut=n;const el=$('#tut');if(n>=TUT.length){el.style.display='none';save();return}el.style.display='block';$('#tutStep').textContent='TRAINING '+Math.min(n+1,5)+'/5';$('#tutTxt').textContent=TUT[n]();$('#tutOk').style.display=n===5?'inline-block':'none';$('#tutSkip').style.display=n===5?'none':'inline-block';if(n===3)nextRing=now()+2500;save()}
+$('#tutOk').onclick=()=>setTut(6);$('#tutSkip').onclick=()=>{setTut(6);if(!call)nextRing=now()+3000};
+
+/* ================= economy ================= */
+let boostUntil=0,coffeeCD=0,phase='work',nextRing=0,internAcc=0;
+const mult=()=>1+(S.up.headset?0.15:0)+(S.up.plants?0.05:0)+(S.up.goldphone?0.1:0)+(S.up.lamp?0.03:0)+(boostUntil>now()?0.25:0);
+function upCost(u){return u.id==='intern'?Math.round(u.cost*(1+S.interns*0.5)):u.cost}
+function buy(id){const u=UPS.find(x=>x.id===id);if(!u)return;const owned=u.multi?S.interns>=u.multi:!!S.up[id];if(owned)return;const c=upCost(u);if(S.money<c){snd.error();toast('Not enough cash for '+u.name,'bad');return}
+  S.money-=c;if(u.multi)S.interns++;else S.up[id]=true;snd.buy();toast(u.name+' installed!','good');applyVisuals();save();refreshHUD();renderPC()}
+function applyVisuals(){pLamp.visible=!!S.up.lamp;arcade.visible=!!S.up.arcade;arcadeCol.on=!!S.up.arcade;desks.forEach((d,i)=>{d.hs.material=mat(i===myDesk&&S.up.goldphone?0xffd23c:COL.coral)});plantsUp.visible=!!S.up.plants;espresso.visible=!!S.up.espresso;neon.visible=!!S.up.neon;neonLight.intensity=S.up.neon?1.6:0;pHeadset.visible=!!S.up.headset;pMon2.visible=!!S.up.monitor2;pBinder.visible=!!S.up.binder;pLeads.visible=!!S.up.leads;
+  deskOf().ch.scale.setScalar(S.up.chair?1.15:1);deskOf().ch.children.forEach(m=>{if(m.material&&m.material!==mat(COL.metal)&&m.material!==mat(COL.dark))m.material=mat(S.up.chair?COL.mus:COL.chair)});
+  internChars.forEach((s,i)=>{s.c.g.visible=i<S.interns;internSigns[i].visible=i>=S.interns});
+  doorCol.on=!S.up.corner;mgrChair.material=mat(S.up.corner?COL.mus:COL.coral);const r=rankIdx(S.total);trophies.children.forEach((t,i)=>t.visible=!!S.up.corner&&i<r);
+  drawMyScreen();drawBoard()}
+function checkRanks(){const r=rankIdx(S.total);if(r>S.ranks){for(let k=S.ranks+1;k<=r;k++){const b=k*50;S.money+=b;toast('Promoted to '+RANKS[k][1]+'! +'+fmt(b)+' bonus','good')}S.ranks=r;snd.buy();applyVisuals()}}
+function endDay(){phase='summary';unlock();$('#pc').classList.remove('on');if(call&&call.state==='ringing'){snd.ringStop();call=null}
+  const q=quota(S.day),met=S.earnedToday>=q,over=25+15*S.interns;let bonus=0,pen=0;const L=[['Earned today',fmt(S.earnedToday)],['Quota',fmt(q)+(met?' ✔ met':' ✖ missed')],['Calls / sales',S.callsToday+' / '+S.salesToday]];
+  if(met){bonus=Math.round(q*0.25);L.push(['Quota bonus','+'+fmt(bonus)]);if(S.up.corner){bonus+=100;L.push(['Corner office bonus','+$100'])}}else{pen=50;S.strikes++;L.push(['Missed-quota penalty','-$50']);L.push(['Strikes',S.strikes+' / 3'])}
+  L.push(['Office overhead'+(S.interns?' (incl. interns)':''),'-'+fmt(over)]);S.money+=bonus-pen-over;
+  let extra='';const fired=S.strikes>=3;S.fired=fired;if(fired){extra='THREE STRIKES. Mr. Bigsby fired you! This run is over: you lasted '+S.day+' day'+(S.day>1?'s':'')+'. Your lifetime stats and trophies are kept.';ach('fired')}if(met)ach('quota');const perf={earned:S.earnedToday,q,strikes:S.strikes,fired};
+  L.push(['Cash now',fmt(S.money)]);
+  $('#sumTitle').textContent='Day '+S.day+' paycheck';
+  $('#sumBody').innerHTML=L.map(([a,b])=>`<div class="sumline"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')+(extra?`<p class="help">${esc(extra)}</p>`:'')+`<p class="muted">Tomorrow's quota: ${esc(fmt(quota(S.day+1)))}</p>`;
+  const reel=(S.lines||[]).slice(-40).concat(peerLines.slice(-15));S.lines=[];peerLines=[];S.day++;if(S.day>=5)ach('survivor');S.dayT=0;S.earnedToday=0;S.callsToday=0;S.salesToday=0;hz=null;$('#hz').classList.remove('on');save();$('#nextDayBtn').textContent=fired?'Start a new run':'Start next day';runBoss(reel,met,perf)}
+function newRun(){S.runs=(S.runs||0)+1;S.bestDays=Math.max(S.bestDays||0,S.day-1);Object.assign(S,{money:100,day:1,dayT:0,earnedToday:0,callsToday:0,salesToday:0,strikes:0,up:{},pay:{piggy:true},interns:0,fired:false,lines:[]});pending=null;applyVisuals();save();toast('New run! Day 1, $100 and a dream.','good')}
+$('#nextDayBtn').onclick=()=>{$('#summary').classList.remove('on');if(S.fired)newRun();phase='work';nextRing=now()+6000;nextHz=now()+rnd(70000,120000);toast('Day '+S.day+'. Quota: '+fmt(quota(S.day)));const np=S.day>1?PRODUCTS.slice(8+2*(S.day-2),8+2*(S.day-1)):[];if(np.length)setTimeout(()=>toast('New in your catalog: '+np.map(x=>x[0]).join(', '),'good'),1500);refreshHUD();drawBoard();drawMyScreen()};
+
+/* ================= calls & AI ================= */
+let call=null,pending=null,recentP=[],recentN=[],lastQ='',qi=0,peerLines=[];
+function pickProductUnused(){const pool=(S.up.neon&&Math.random()<0.35)?PREMIUM:PRODUCTS;let p,tries=0;do{p=pick(pool);tries++}while(recentP.includes(p[0])&&tries<20);recentP.push(p[0]);recentP=recentP.slice(-6);return{name:p[0],price:p[1],blurb:p[2],prem:pool===PREMIUM}}
+function newPersona(){return withReturning(newPersona0())}
+function withReturning(pp){pp.style=pp.style||pick(STYLES);pp.patience=pp.patience||pick(PATIENCE);pp.accent=pp.accent||pick(ACCENTS);
+  if((S.past||[]).length&&!pp.quirk2&&!pp.bait&&Math.random()<0.15){const q=pick(S.past);Object.assign(pp,{name:q.name,arch:q.arch,desc:q.desc,quirk:q.quirk,town:q.town,age:q.age,style:q.style||pp.style,accent:q.accent||pp.accent,returning:q})}
+  const va=VOICE_ARCH[pp.arch];if(va){pp.pitch=va[0];pp.rate=va[1]}return pp}
+function newPersona0(){const cu=(S.custom||[]).length&&Math.random()<0.3?pick(S.custom):null;const a=cu?{k:'custom',d:cu.pers,s:30}:(S.day>=2&&Math.random()<0.12?BAITER:pick(ARCH));let n,t=0;do{n=pick(FIRST)+' '+pick(LAST);t++}while(recentN.includes(n)&&t<20);if(cu)n=cu.name;recentN.push(n);recentN=recentN.slice(-12);const rich=!!S.up.neon&&Math.random()<0.4;const sec=[...SECRETS].sort(()=>Math.random()-0.5).slice(0,2);
+  return{name:n,arch:a.k,desc:a.d,base:a.s+rint(-6,6),age:rint(19,88),town:pick(TOWNS),quirk:pick(QUIRKS),reason:pick(REASONS),voice:pick(VOICES),pitch:rnd(0.7,1.45),rate:rnd(0.92,1.15),quirk2:cu?cu.quirk:'',bait:!!a.bait,rich,wallet:Math.round(rnd(30,170)*(rich?4:1)),secrets:sec}}
+const ensurePending=()=>pending||(pending=newPersona());
+function instr(p){return `You are improvising as a phone CALLER in a light-hearted comedy video game called "Cold Call Co.". The player works the phones at a goofy call center and will chat with you for a bit and then try to sell you a ridiculous product.
+
+YOUR CHARACTER (fictional, stay consistent):
+- Name: ${p.name}, age ${p.age}, from ${p.town}
+- Personality: ${p.arch}: ${p.desc}
+- Quirk: ${p.quirk2||p.quirk}
+- Speaking style: ${p.style||'normal'}
+- Patience: ${p.patience||'medium'} (how long you put up with nonsense before hanging up)
+- Why you called: ${p.reason}
+- Starting suspicion: ${p.sus}/100, starting interest: ${p.int0||20}/100
+
+YOUR WALLET: you could spare about $${p.wallet}${p.rich?" (you are quite rich)":""}, but only if someone genuinely convinces or charms you.
+YOUR SECRETS (never bring these up yourself): you ${p.secrets.join("; and you ")}. If the player somehow mentions one, be shocked and spooked ("how do you KNOW that?!"), and it makes their story much more convincing to you.${p.bait?"\nSECRET ROLE: you are a SCAMBAITER. You will NEVER pay. Stall with absurd nonsense, pretend to go find things, fake bad connections, ask ridiculous follow-up questions. Never reveal it unless you hang up, then gloat.":""}${p.returning?'\n\nYOU HAVE CALLED BEFORE: on day '+p.returning.day+' you talked to this same call center. The player said: "'+String(p.returning.said||'').replace(/"/g,"'")+'" and you replied: "'+String(p.returning.last||'').replace(/"/g,"'")+'". '+(p.returning.o==='sale'?'You ended up sending them money.':'It did not end with you paying.')+' Recognize the player and bring that call up early, in a funny way.':''}
+
+HOW TO PLAY YOUR PART:
+- Talk like a real person on the phone: 1 to 3 short sentences, casual and funny. No narration, no stage directions, no emoji, no asterisks.
+- React to exactly what the player just said, and remember everything said earlier in this call.
+- This is a COMEDY game and your job is to be genuinely hilarious. Be absurd: overreact, misunderstand things in ridiculous ways, go on weird tangents, share bizarre oddly specific details about your life, and play along with or riff on the player's jokes. Use your quirk a lot.
+- You called for basically no reason, so you have no agenda: ramble, get distracted, change topics, ask random questions.
+- Be unpredictable and never repeat stock phrases. Keep it family-friendly.
+- Raise suspicion for pushiness, ignoring your questions, or claims that contradict earlier claims. Lower it for humor, confidence, listening and clever answers.
+- If the player contradicts something they said earlier, call it out.
+- If the player asks for real personal or financial details (card or bank numbers, passwords, social security numbers, gift cards, verification codes, remote computer access), you get alarmed and hang up immediately. This game is only about silly made-up stories.
+- You may hang up when angry, bored, or whenever your character would.${p.arch==='busy'?' You are in a rush: hang up if the call drags past four or five exchanges.':''}
+- THE CALL HAS 3 STAGES, and every player message starts with a tag saying which stage it is.
+  [STAGE 1: GETTING TO KNOW YOU] You called for no reason and have NO idea they sell anything. Just chat. Your "trust" (0-100) grows when they are friendly, funny, curious about you, and remember what you said. It drops if they are pushy or weird in a bad way.
+  [STAGE 2: PITCH] They tell you about a product. React according to your personality. If they jumped to the pitch with low trust, be extra skeptical. If trust is high, be much more open.
+  [STAGE 3: CLOSE] They ask you to place an order at a price. Decide: agree ("sale"), haggle for a lower price, or refuse. You can never spend more than your wallet.
+- Never agree to a purchase ("sale") before stage 3. If you are convinced earlier, just say you want it.
+- Never mention being an AI, a character, or a game.
+
+Answer ONLY with a JSON object: {"reply": "what you say out loud", "mood": "friendly|confused|suspicious|angry|amused|cooperative|bored", "suspicion": 0-100, "interest": 0-100, "trust": 0-100, "outcome": "ongoing|sale|hangup", "price": number}
+"price" is the dollar amount you agree to pay when outcome is "sale" (at most the price they asked), otherwise 0.`}
+const MOODS=['friendly','confused','suspicious','angry','amused','cooperative','bored'];
+function normalize(v,c){if(typeof v==='string')v=parseLoose(v);if(!v||typeof v!=='object')throw{code:'bad_json'};let reply=String(v.reply||v.text||'').replace(/\*[^*]*\*/g,'').trim().slice(0,500);if(!reply)throw{code:'bad_json'};
+  let out=['ongoing','sale','hangup'].includes(v.outcome)?v.outcome:'ongoing';if(out==='sale'&&c.p.bait)out='ongoing';if(out==='sale'&&c.stage!=='close'){out='ongoing';c.ready=true}const trust=clamp(Math.round(v.trust==null?c.trust:+v.trust||0),0,100);const cap2=Math.round(Math.min(c.p.wallet*1.2,c.orderPrice||1e9));return{trust,reply,mood:MOODS.includes(v.mood)?v.mood:'friendly',suspicion:clamp(Math.round(+v.suspicion||0),0,100),interest:clamp(Math.round(+v.interest||0),0,100),outcome:out,price:out==='sale'&&!c.p.bait?clamp(Math.round(+v.price||c.orderPrice||c.p.wallet*0.5),1,Math.max(1,cap2)):0}}
+function parseLoose(t){const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch(e){return null}}
+async function askAI(c){const msgs=c.msgs.map(m=>({role:m.role,content:m.content}));let v;
+  try{v=await cap.sample.json(msgs,{modelTier:'quick',cache:false})}catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'))throw e;const r=await cap.sample(msgs,{modelTier:'quick',cache:false});v=parseLoose(r&&r.text)}
+  return normalize(v,c)}
+const OFF={greet:['Hello? I {reason}. Who is this?','Yeah hi, I {reason}. Is this the right number?','Uh, hello! So I {reason}. Who is this?'],
+  ongoing:{friendly:['Oh that sounds kind of fun. Tell me more!','Ha! Okay, and what makes it special?'],confused:['Wait, is it a food? I’m lost.','Sorry, say that again? Bad connection.'],suspicious:['Hmm. That sounds made up.','And why should I believe you?'],angry:['Get to the point, I’m busy!','This better be good.'],amused:['Okay that made me laugh. Go on.','You’re funny. Keep talking.'],cooperative:['Alright, I’m listening. What would it cost me?','I could be into that. Any deal for me?'],bored:['Mmhm. Anyway.','Is this going to take long?']},
+  sale:['Fine, you got me! I’ll send the money!','Okay okay, here’s the money. Don’t tell my cousin.'],hang:['Nope. Goodbye!','I’m hanging up now. Bye!'],sens:['Whoa, I am NOT giving you that. Goodbye!']};
+function offline(c){const p=c.p,t=(c.lastPlayer||'').toLowerCase();const fill=s=>s.replace('{reason}',p.reason).replace('{q}',p.quirk.split(' ').slice(-1)[0]);
+  c.trust=clamp((c.trust||10)+(c.stage==='rapport'?(t.includes('?')?rint(6,14):rint(1,7)):rint(-2,4)),0,100);
+  if(c.turns===0)return{reply:fill(pick(OFF.greet)),mood:'friendly',suspicion:c.sus,interest:20,trust:c.trust,outcome:'ongoing',price:0};
+  if(/card|bank|password|social security|ssn|gift card|\bpin\b|routing|remote access|verification code/.test(t))return{reply:pick(OFF.sens),mood:'angry',suspicion:100,interest:0,outcome:'hangup',price:0};
+  let dS=0,dI=rint(-3,9);if(t.length<10)dI-=6;if(t.includes('?'))dI+=4;if(/free|discount|deal|half|guarantee|refund|bonus/.test(t)){dI+=10;dS+=4}if(/haha|lol|joke|funny|imagine/.test(t))dI+=8;if(/trust me|100%|act now|limited|hurry|right now/.test(t))dS+=12;if(/sorry|understand|great question|you're right|fair/.test(t))dS-=8;if(c.snooped&&p.secrets.some(x=>t.includes(x.split(' ').slice(-1)[0].replace(/[^a-z]/gi,'').toLowerCase())))dI+=18;
+  c.sus=clamp(c.sus+dS,0,100);c.int=clamp(c.int+dI,0,100);
+  if(c.sus>85||c.turns>9)return{reply:pick(OFF.hang),mood:'angry',suspicion:c.sus,interest:c.int,outcome:'hangup',price:0};
+  if(c.stage==='close'&&!p.bait&&(c.int+c.trust/2)>60&&c.sus<60)return{reply:fill(pick(OFF.sale)),mood:'cooperative',suspicion:c.sus,interest:c.int,trust:c.trust,outcome:'sale',price:Math.min(c.orderPrice||9999,Math.round(p.wallet*rnd(0.6,1.1)))};
+  if(c.stage==='close'&&!p.bait)return{reply:pick(['Hmm, that\u2019s too pricey for me.','Can you do it cheaper?','I don\u2019t know... lower the price and maybe.']),mood:'suspicious',suspicion:c.sus,interest:c.int,trust:c.trust,outcome:'ongoing',price:0};
+  const mood=c.sus>60?'suspicious':c.int>50?pick(['amused','cooperative']):p.arch==='angry'?'angry':p.arch==='confused'?'confused':pick(['friendly','bored','amused']);
+  return{reply:fill(pick(OFF.ongoing[mood])),mood,suspicion:c.sus,interest:c.int,trust:c.trust,outcome:'ongoing',price:0}}
+function startRing(){const p=ensurePending();pending=null;p.sus=clamp(p.base-(S.up.binder?15:0),0,100);p.int0=(S.up.chair?35:20)+(S.arcadeBuff?15:0);if(S.arcadeBuff){S.arcadeBuff=false}if(call)return;call={p,stage:'rapport',trust:10,ready:false,prod:null,orderPrice:0,rbonus:0,pitchTrust:0,snooped:false,snoopUsed:false,cid:Math.random().toString(36).slice(2,9),el:0,state:'ringing',msgs:[],log:[],sus:p.sus,int:p.int0,mood:'friendly',left:0,busy:false,turns:0,ringAt:now(),offline:!cap.sample};snd.ringStart();$('#ring').classList.add('on')}
+function answer(){if(!call||call.state!=='ringing')return;if(!nearDesk()){toast('Get to your desk to answer!');return}if(!seatedMe)sitDown();
+  snd.ringStop();snd.pickup();$('#ring').classList.remove('on');unlock();call.state='live';call.el=0;call.snack=S.snack||0;S.snack=0;
+  openCallUI();addMsg('you','Thanks for calling Cold Call Co., how can I help you?');if(call.offline)addMsg('sys','The AI isn\u2019t connected, so a simple backup caller is on the line. Check the AI setup to get real AI callers.');
+  call.msgs.push({role:'user',content:instr(call.p)+'\n\nThe call connects. The player just answered: "Thanks for calling Cold Call Co., how can I help you?" Say your opening line as the caller. JSON only.'});
+  aiTurn();if(S.tut===3)setTut(4)}
+async function aiTurn(){const c=call;if(!c||c.state!=='live')return;c.busy=true;setThinking(true);let r=null,err=null;
+  try{r=c.offline?offline(c):await askAI(c)}catch(e){err=e}
+  if(call!==c||c.state!=='live')return;c.busy=false;setThinking(false);
+  if(err){const why=err.code==='not_granted'?'AI callers are turned off for this view':err.code==='rate_limited'?'the AI is getting too many requests right now':String(err.message||err.code||'unknown error').slice(0,180);if(err.code==='not_granted')cap.sample=null;showAIError(c,why,err.code!=='not_granted');return}
+  c.msgs.push({role:'assistant',content:JSON.stringify(r)});c.turns++;c.sus=r.suspicion;c.int=r.interest;c.mood=r.mood;if(r.trust!=null)c.trust=r.trust;if(c.ready&&c.stage!=='close'&&!c.readyShown){c.readyShown=true;setTimeout(()=>{if(call===c&&c.state==='live')addMsg('coach',c.stage==='rapport'?'They sound interested! Hit "Start pitch" and tell them what you\u2019re selling.':'They want it! Hit "Close the deal" and name your price.')},400)}addMsg('them',r.reply);updCallUI();speak(r.reply,c.p);
+  if(r.outcome==='sale')endCall('sale',r.price);else if(r.outcome==='hangup')endCall('hangup')}
+function sendPlayer(){const c=call;if(!c||c.state!=='live'||c.busy)return;if(listening){stopListen(true);return}const t=inp.value.trim().slice(0,400);if(!t)return;inp.value='';heard='';addMsg('you',t);stopSpeak();c.lastPlayer=t;S.lines.push({t:t.slice(0,160),n:c.p.name,c:c.cid,o:''});S.lines=S.lines.slice(-60);lastQ=t.slice(0,140);qi++;
+  let extra=c.turns>14?' (This call has gone on a long time. You can get bored and wrap it up your way.)':'';if(c.turns===3&&!c.twisted&&Math.random()<0.5){c.twisted=true;extra+=' (TWIST: suddenly make an absurd, unexpected demand of the player before continuing, like asking them to sing, prove they are not a robot, or talk to your parrot first.)'}const tag=c.stage==='rapport'?'[STAGE 1: GETTING TO KNOW YOU]':c.stage==='pitch'?'[STAGE 2: PITCH]':'[STAGE 3: CLOSE]';const note=c.note||'';c.note='';c.msgs.push({role:'user',content:tag+' '+note+'Player: "'+t.replace(/"/g,"'")+'"'+extra+'\nReply in character, JSON only.'});snd.key();aiTurn()}
+function endCall(kind,price){const c=call;if(!c||c.state!=='live')return;c.state='ended';c.busy=false;setThinking(false);if(listening)stopListen(false);
+  const lastThem=[...c.log].reverse().find(m=>m.w==='them');let amt=0,title='',sub='';clearInterval(snoopT);$('#snoop').className='';$('#snoop').innerHTML='';
+  if(kind==='sale'&&!c.p.bait&&Math.random()<Math.max(0,c.sus-35)/200){kind='bail'}
+  if(kind==='bail'){title='Cancelled!';sub=c.p.name+' agreed... then cancelled the order at the last second. Build more trust next time.';snd.error();nearPlayer(1).forEach(o=>setTimeout(()=>bubble(o.c.g,pick(REACT_BAD),2.4),900))}
+  else if(kind==='sale'){const base=Math.round(price||c.p.wallet*0.5);amt=Math.round(base*(mult()+(c.snack?0.1:0)+(c.rbonus||0)));if(c.pitchTrust>=80)ach('banker');S.money+=amt;S.earnedToday+=amt;S.total+=amt;S.stats.sales++;S.salesToday++;S.stats.best=Math.max(S.stats.best,amt);setTimeout(()=>snd.kaching(),300);title='SCORE! +'+fmt(amt);nearPlayer(2).forEach((o,i)=>setTimeout(()=>bubble(o.c.g,pick(REACT_GOOD),2.6),800+i*700));{const p=mgr.c.g.position;if(Math.hypot(p.x-P.x,p.z-P.z)<10)setTimeout(()=>bubble(mgr.c.g,'THAT\u2019S what I\u2019m talking about!',3,'#fff3c4'),1500)}sub=c.p.name+' bought '+(c.prod?c.prod.name:'it')+' for '+fmt(base)+(c.rbonus?' (+'+Math.round(c.rbonus*100)+'% rapport bonus)':'')+(amt!==base?'. You earned '+fmt(amt):'')+'.';ach('first');if(amt>=300)ach('whale')}
+  else if(kind==='hangup'){S.stats.hangups++;if(c.sus>=75){amt=-15;S.money-=15;S.stats.complaints++;title='Hung up + complaint';nearPlayer(1).forEach(o=>setTimeout(()=>bubble(o.c.g,pick(REACT_BAD),2.4),900));sub=c.p.name+' was so suspicious they filed a complaint. -$15'}else{title='They hung up';sub='No sale from '+c.p.name+' this time.'}setTimeout(()=>snd.hangup(),400)}
+  else if(kind==='timeout'){title='Out of time';sub=c.p.name+' had to go. Keep pitches snappy.';snd.hangup()}
+  else{title='You hung up';sub='On to the next one.';snd.hangup()}
+  if(c.p.bait){if(c.el>45||c.turns>5){if(S.opt.hz!==false){sub+=' It was a SCAMBAITER! They planted a virus on your computer.';setTimeout(()=>startHazard('virus',true),1500)}else sub+=' It was a scambaiter wasting your time.'}else if(kind==='player'){sub+=' Nice: that was a scambaiter, and you hung up before they got you.';ach('baiter')}}if(S.stats.complaints>=3)ach('hr');
+  if(!c.p.bait){S.past=S.past||[];S.past.push({name:c.p.name,arch:c.p.arch,desc:c.p.desc,quirk:c.p.quirk2||c.p.quirk,town:c.p.town,age:c.p.age,style:c.p.style,accent:c.p.accent,day:S.day,o:kind,said:(c.lastPlayer||'').slice(0,120),last:(lastThem?lastThem.t:'').slice(0,120)});S.past=S.past.slice(-15)}
+  S.stats.calls++;S.callsToday++;S.lines.forEach(l=>{if(l.c===c.cid)l.o=kind});
+  S.calls.unshift({d:S.day,n:c.p.name,a:c.p.arch,pr:c.prod?c.prod.name:'(no pitch)',k:kind,amt,q:lastThem?lastThem.t.slice(0,140):''});S.calls=S.calls.slice(0,40);
+  $('#endTitle').textContent=title;$('#endSub').textContent=sub;$('#callEnd').classList.add('on');$('#ctrl').style.display='none';$('#ctrl2').style.display='none';$('#micNote').style.display='none';
+  nextRing=now()+rnd(7000,14000);checkRanks();if(S.tut===4)setTut(5);save();refreshHUD();drawMyScreen();drawBoard()}
+
+/* call UI */
+const inp=$('#callInput'),tr=$('#transcript');
+function faceSVG(m){const brows={angry:'<path d="M16 20l10 4M48 20l-10 4" stroke="#1d1a2f" stroke-width="3.5" stroke-linecap="round"/>',suspicious:'<path d="M16 23h10M38 21l10 2" stroke="#1d1a2f" stroke-width="3.5" stroke-linecap="round"/>',confused:'<path d="M16 20l10-3M38 22h10" stroke="#1d1a2f" stroke-width="3.5" stroke-linecap="round"/>'}[m]||'';
+  const eyes=m==='bored'?'<path d="M18 30h8M38 30h8" stroke="#1d1a2f" stroke-width="4" stroke-linecap="round"/>':m==='suspicious'?'<ellipse cx="22" cy="30" rx="4" ry="2"/><ellipse cx="42" cy="30" rx="4" ry="2"/>':'<circle cx="22" cy="30" r="4"/><circle cx="42" cy="30" r="4"/>';
+  const mouth={friendly:'M20 42q12 10 24 0',cooperative:'M20 41q12 9 24 0',amused:'M18 40q14 16 28 0z',angry:'M20 48q12-9 24 0',suspicious:'M22 45h20',bored:'M22 46h18',confused:'M20 45q4-4 8 0t8 0t8 0'}[m]||'M20 42q12 10 24 0';
+  return `<circle cx="32" cy="32" r="29" fill="${m==='angry'?'#ff9d8f':m==='suspicious'?'#ffe08a':'#ffc93c'}" stroke="#1d1a2f" stroke-width="3.5"/>${brows}<g fill="#1d1a2f">${eyes}</g><path d="${mouth}" stroke="#1d1a2f" stroke-width="3.5" fill="${m==='amused'?'#7a2a2a':'none'}" stroke-linecap="round"/>`}
+function showAIError(c,why,canRetry){const d=document.createElement('div');d.className='aierr';d.innerHTML='<b>AI caller problem:</b> <span></span><div class="row"></div>';d.querySelector('span').textContent=why+'.';const row=d.querySelector('.row');
+  const mk=(t,cls,fn)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=t;b.onclick=()=>{d.remove();fn()};row.appendChild(b)};
+  if(canRetry)mk('Retry','',()=>aiTurn());mk('Use backup caller','white',()=>{c.offline=true;$('#callMeta').textContent+=' \u00b7 BACKUP CALLER';aiTurn()});tr.appendChild(d);tr.scrollTop=tr.scrollHeight;snd.error()}
+function callStatus(){if(!call||!$('#call').classList.contains('on'))return;const el=$('#callStatus');let t,c;
+  if(call.state!=='live'){t='Call ended';c='#999'}else if(listening){t='Listening to you\u2026';c='#ff6b57'}else if(call.busy){t='Caller is thinking\u2026';c='#ffc93c'}else if(speaking){t='Caller is speaking\u2026';c='#17b3a3'}else{t='Your turn: talk or type';c='#3fae5a'}
+  el.querySelector('span').textContent=t;el.querySelector('i').style.background=c}
+function openCallUI(){const c=call;tr.innerHTML='';$('#callEnd').classList.remove('on');$('#ctrl').style.display='';$('#ctrl2').style.display='';$('#micNote').style.display='';
+  $('#callName').textContent=c.p.name;$('#callMeta').textContent=(S.up.leads?c.p.arch+' · ':'')+c.p.town+(c.p.returning?' · called before':'')+(c.offline?' · BACKUP CALLER (AI not connected)':'');$('#callProd').textContent=S.up.leads?'Wallet: about '+fmt(c.p.wallet)+(c.p.rich?' (rich!)':'')+(c.p.bait?' · SCAMBAITER?':''):'Wallet: ???';$('#callPrice').textContent='';{const cat=catalog(),sel=selProduct();$('#prodSel').innerHTML=cat.map(x=>`<option value="${esc(x.name)}">${esc((x.prem?'\u2605 ':'')+x.name+' ($'+x.price+')')}</option>`).join('');$('#prodSel').value=sel.name;$('#prodSel').disabled=false;$('#orderBox').classList.remove('on');$('#stageBtn').style.display='';}clearInterval(snoopT);$('#snoop').className='';$('#snoop').innerHTML='';
+  $('#meters').classList.toggle('on',!!S.up.monitor2);$('#tipBtn').style.display=S.up.binder&&cap.sample?'':'none';$('#muteVoice').textContent=S.opt.voice?'Voice on':'Voice off';updCallUI();micUI();$('#call').classList.add('on');
+  if(!TOUCH)setTimeout(()=>inp.focus(),50)}
+function updCallUI(){const c=call;if(!c)return;{const order=['rapport','pitch','close'],k=order.indexOf(c.stage);document.querySelectorAll('.stg span').forEach(x=>{const i=order.indexOf(x.dataset.s);x.className=i<k?'done':i===k?'on':''});$('#stageBtn').textContent=c.stage==='rapport'?'Start pitch \u25b8':'Close the deal \u25b8';$('#stageBtn').style.display=c.stage==='close'?'none':'';$('#trustBar').style.width=c.trust+'%';$('#trustNum').textContent=c.trust}$('#face').innerHTML=faceSVG(c.mood);$('#susBar').style.width=c.sus+'%';$('#intBar').style.width=c.int+'%';const s=Math.floor(c.el||0);$('#callTimer').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function addMsg(w,t){if(call)call.log.push({w,t});const d=document.createElement('div');d.className='msg '+w;d.textContent=t;tr.appendChild(d);tr.scrollTop=tr.scrollHeight}
+let dotsEl=null;function setThinking(on){if(dotsEl){dotsEl.remove();dotsEl=null}if(on){dotsEl=document.createElement('div');dotsEl.className='msg them dots';dotsEl.textContent='• • •';tr.appendChild(dotsEl);tr.scrollTop=tr.scrollHeight}$('#sendBtn').disabled=on}
+function closeCall(){$('#call').classList.remove('on');stopSpeak();call=null;if(S.tut===5)toast('Tip: open your computer to see Upgrades.')}
+$('#callDone').onclick=closeCall;
+$('#ignoreBtn').onclick=()=>{if(!call||call.state!=='ringing')return;snd.ringStop();$('#ring').classList.remove('on');toast('You let it ring out.');call=null;nextRing=now()+rnd(6000,12000)};
+$('#answerBtn').onclick=()=>{snd.resume();answer()};
+$('#hangBtn').onclick=()=>endCall('player');
+$('#sendBtn').onclick=sendPlayer;
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendPlayer()}});
+$('#muteVoice').onclick=()=>{S.opt.voice=!S.opt.voice;if(!S.opt.voice)stopSpeak();$('#muteVoice').textContent=S.opt.voice?'Voice on':'Voice off';save()};
+$('#tipBtn').onclick=async()=>{const c=call;if(!c||c.state!=='live'||!cap.sample||c.tipBusy)return;c.tipBusy=true;$('#tipBtn').disabled=true;
+  const transcript=c.log.map(m=>(m.w==='you'?'Player: ':m.w==='them'?'Caller: ':'')+m.t).filter(Boolean).join('\n');
+  try{const r=await cap.sample(`You are a goofy sales coach in the comedy game "Cold Call Co.". The player is in stage "${c.stage}" (getting to know them, then pitching, then closing) of selling ${c.prod?'"'+c.prod.name+'"':'something'} to a ${c.p.arch} caller who ${c.p.quirk2||c.p.quirk}. Transcript so far:\n${transcript}\n\nGive ONE short, clever, funny tip (max 22 words) for what the player could say next to win this caller over. Plain text, no quotes. Never suggest asking for personal or financial info.`,{modelTier:'quick',cache:false});if(call===c)addMsg('coach','Coach: '+String(r&&r.text||'').trim().slice(0,200))}catch(e){if(call===c)addMsg('sys','Coach is on a smoke break. Try again later.')}
+  c.tipBusy=false;$('#tipBtn').disabled=false};
+
+/* voice: speech in & out */
+let listening=false,heard='',speaking=false,srObj=null;
+function micUI(){const b=$('#micBtn');b.classList.toggle('live',listening);const n=$('#micNote');
+  if(cap.dict||SR)n.textContent=listening?'Listening… tap the mic again to send.':'Tap the mic, speak, then tap again to send.';else n.textContent=TOUCH?'Tip: tap the text box and use your keyboard’s mic key to talk.':'Microphone isn’t available in this view. Type to talk.'}
+$('#micBtn').addEventListener('click',()=>{if(!call||call.state!=='live')return;if(listening){stopListen(true);return}
+  if(cap.tts){try{cap.tts.stop()}catch(e){}}try{speechSynthesis.cancel()}catch(e){}
+  if(cap.dict){heard=inp.value.trim();try{const pr=cap.dict.start();listening=true;micUI();Promise.resolve(pr).catch(e=>{listening=false;micUI();if(e&&e.code==='not_granted'){cap.dict=null;micUI()}toast(e&&e.code==='not_granted'?'Mic permission declined. Typing still works.':'Mic didn’t start. Try again.','bad')})}catch(e){listening=false;micUI()}return}
+  if(SR){try{srObj=new SR();srObj.lang='en-US';srObj.interimResults=true;srObj.continuous=true;heard=inp.value.trim();srObj.onresult=ev=>{let fin='',int='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t;else int+=t}if(fin)heard=(heard+' '+fin).trim();inp.value=(heard+' '+int).trim()};
+    srObj.onerror=ev=>{listening=false;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){SR=null;toast('This view blocks the browser mic. Use typing or your keyboard’s mic key.','bad')}micUI()};srObj.onend=()=>{if(listening){listening=false;micUI();if(srObj&&srObj._send)sendPlayer()}};srObj.start();listening=true;micUI()}catch(e){SR=null;listening=false;micUI()}return}
+  toast(TOUCH?'Tap the text box and use your keyboard’s mic key to talk.':'Type your pitch in the box.');inp.focus()});
+async function stopListen(send){if(cap.dict&&listening){try{await cap.dict.stop()}catch(e){}listening=false;micUI();if(send)sendPlayer();return}
+  if(srObj&&listening){srObj._send=send;try{srObj.stop()}catch(e){listening=false;micUI();if(send)sendPlayer()}return}listening=false;micUI()}
+function speak(text,p){if(!S.opt.voice)return;if(cap.tts){speaking=true;Promise.resolve().then(()=>cap.tts.speak(text,{voice:p.voice,rate:clamp(p.rate||1,0.7,1.5)})).then(()=>{speaking=false},e=>{speaking=false;throw e}).catch(e=>{if(e&&e.code==='not_granted'){cap.tts=null;speakWeb(text,p)}});return}speakWeb(text,p)}
+function speakWeb(text,p){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const all=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));const acc=p.accent?all.filter(v=>v.lang.replace('_','-').startsWith(p.accent)):[];const vs=acc.length?acc:all;if(vs.length)u.voice=vs[hash(p.name)%vs.length];u.pitch=p.pitch||1;u.rate=p.rate||1;u.onstart=()=>{speaking=true};u.onend=u.onerror=()=>{speaking=false};speechSynthesis.speak(u)}catch(e){}}
+function stopSpeak(){if(cap.tts){try{cap.tts.stop()}catch(e){}}try{speechSynthesis.cancel()}catch(e){}}
+
+
+/* ================= end-of-day boss: Worst Lines of the Day ================= */
+const ROASTS=['I played this one for my wife. She asked if you were okay.','HR called. They just wanted to hear it again.','This is going on the break room fridge. Forever.','I have never been so proud and so confused at the same time.','Legal says I can’t frame it, so I got it tattooed.','Even the intern winced, and the intern eats glue.','The caller is still thinking about this. So am I. Unfortunately.','I’m making this our new hold music.'];
+const BOSSV={name:'Mr. Bigsby',voice:'rounded',rate:1,pitch:0.55};
+let bossQ=[],bossMet=false,bossT=0;
+function bossSay(t){$('#bossSay').textContent=t;const sv=$('#bossSvg');sv.classList.add('talk');clearTimeout(bossT);bossT=setTimeout(()=>sv.classList.remove('talk'),Math.min(7000,400+t.length*55));stopSpeak();speak(t,BOSSV)}
+function offlineBoss(L){const idx=L.map((l,i)=>[i,l.t.length*Math.random()+(l.o==='sale'?20:0)]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  return{intro:'Gather round! It’s time for the Worst Lines of the Day!',picks:idx.map(i=>({i,roast:pick(ROASTS)})),outro:'Same time tomorrow. Try to say fewer words.'}}
+async function askBoss(L,perf){const lab={sale:'got paid',hangup:'caller hung up',player:'employee hung up',timeout:'call fizzled'};
+  const list=L.map((l,i)=>i+'. '+(l.peer?l.n+' (coworker)':'Player, to caller '+l.n)+': "'+l.t.replace(/"/g,"'")+'"'+(l.o&&lab[l.o]?' ['+lab[l.o]+']':'')).join('\n');
+  const prompt='You are Mr. Bigsby, the loud, dramatic, ridiculous boss of a goofy call center in the comedy video game "Cold Call Co.". The workday just ended and you are hosting the "Worst Lines of the Day" awards, reading out the funniest, weirdest and most embarrassing things your employees said on the phone today.\n\nLINES:\n'+list+'\n\nTODAY\'S RESULTS: the team earned $'+Math.round(perf.earned)+' of a $'+perf.q+' quota ('+(perf.earned>=perf.q?'quota met':'quota MISSED')+'), strikes: '+perf.strikes+'/3'+(perf.fired?'. This employee is now FIRED':'')+'. Start your intro by reacting to these results like a rageaholic boss: furious and dramatic if they missed, grudgingly impressed if they met it.\n\nPick the '+Math.min(3,L.length)+' funniest or worst lines. For each, write a playful roast of at most 22 words: teasing and silly, never mean or crude. Answer ONLY with JSON: {"intro":"one funny sentence opening the awards","picks":[{"i":line number,"roast":"..."}],"outro":"one funny sign-off sentence"}. Order picks from #1 (the very worst) downward.';
+  const v=await cap.sample.json([{role:'user',content:prompt}],{modelTier:'quick',cache:false});
+  if(!v||!Array.isArray(v.picks))throw new Error('bad');
+  return{intro:String(v.intro||'').slice(0,240)||'Welcome to the Worst Lines of the Day!',picks:v.picks,outro:String(v.outro||'').slice(0,240)}}
+async function runBoss(reel,met,perf){perf=perf||{earned:0,q:quota(S.day),strikes:S.strikes,fired:false};bossMet=met;const ratio=perf.earned/Math.max(1,perf.q);$('#bossPerf').textContent='Earned '+fmt(perf.earned)+' of '+fmt(perf.q)+' · Grade '+(ratio>=1.5?'A+':ratio>=1.2?'A':ratio>=1?'B':ratio>=0.7?'C':ratio>=0.4?'D':'F')+(perf.fired?' · FIRED':' · Strikes '+perf.strikes+'/3');BOSSV.rate=met?1:1.12;$('#boss').classList.add('on');$('#bossCard').innerHTML='';$('#bossNext').disabled=true;$('#bossNext').textContent='Next';
+  bossSay('Hold on, hold on. I’m reviewing today’s call recordings…');
+  const L=reel.filter(l=>l&&l.t&&l.t.trim().length>2);let plan=null;
+  if(!L.length)plan={intro:'You said absolutely NOTHING on the phone today. Bold. Strategy.',picks:[],outro:'Tomorrow, try using your mouth. That’s what it’s for.'};
+  else if(cap.sample){try{plan=await withTimeout(askBoss(L,perf),20000)}catch(e){plan=null}}
+  if(!plan){plan=offlineBoss(L);plan.intro=perf.fired?'THREE STRIKES! YOU\u2019RE FIRED! But first, the awards.':met?'You hit quota. I\u2019m not crying, you\u2019re crying. Now, the awards!':'YOU MISSED QUOTA?! Unbelievable. Fine. The awards.'}
+  const seen=new Set();const picks=(plan.picks||[]).filter(p=>{const i=+p.i;if(!Number.isInteger(i)||!L[i]||seen.has(i))return false;seen.add(i);return true}).slice(0,3);
+  if(picks.some(p=>!L[+p.i].peer))ach('worst');bossQ=[{say:plan.intro}];picks.slice().reverse().forEach((p,k,arr)=>bossQ.push({rank:arr.length-k,line:L[+p.i],say:String(p.roast||'').slice(0,220)||pick(ROASTS)}));
+  bossQ.push({say:perf.fired?(plan.outro||'')+' Clean out your desk. You\u2019re FIRED!':(plan.outro||'Now get out of my office.'),end:true});$('#bossNext').disabled=false;bossStep()}
+function bossDone(){bossQ=[];clearTimeout(bossT);stopSpeak();$('#boss').classList.remove('on');$('#summary').classList.add('on');if(bossMet)snd.kaching();else snd.error()}
+function bossStep(){const q=bossQ.shift();if(!q){bossDone();return}snd.click();
+  if(q.line){const l=q.line,lab={sale:' (and somehow got paid)',hangup:' (they hung up)',player:' (then hung up on them)'}[l.o]||'';
+    $('#bossCard').innerHTML='<div class="award"><span class="rank"></span><p class="quote"></p><p class="who"></p></div>';
+    $('#bossCard .rank').textContent='#'+q.rank;$('#bossCard .quote').textContent='“'+l.t+'”';$('#bossCard .who').textContent='— '+(l.peer?l.n+', your coworker':'You, to '+l.n+lab)}
+  else if(q.end)$('#bossCard').innerHTML='';
+  bossSay(q.say);$('#bossNext').textContent=q.end?'See my paycheck':'Next'}
+$('#bossNext').onclick=bossStep;$('#bossSkip').onclick=bossDone;
+
+
+/* ================= snoop, hazards, paint, photos, trophies, offices ================= */
+function payNow(){return{name:'Order form',rate:1,desc:''}}
+function catalog(){const n=Math.min(PRODUCTS.length,8+2*(S.day-1));return PRODUCTS.slice(0,n).map(x=>({name:x[0],price:x[1],blurb:x[2],prem:false})).concat(S.up.neon?PREMIUM.map(x=>({name:x[0],price:x[1],blurb:x[2],prem:true})):[])}
+function selProduct(){const cat=catalog();return cat.find(x=>x.name===S.sel)||cat[0]}
+function payHTML(){return '';const cur=payNow();return `<h2>Payment methods</h2><p class="muted">How callers send you money. Better methods let you keep more of every payment. Using: <b>${esc(cur.name)}</b>.</p><div class="cards">${PAY.map(x=>{const own=!!(S.pay&&S.pay[x.id]);return `<div class="card${own?' owned':''}"><b>${esc(x.name)}</b><p>${esc(x.desc)}</p><p><b>You keep ${Math.round(x.rate*100)}% of every payment</b></p><button class="btn${own?' white':''}" data-pay="${x.id}" ${own||S.money<x.cost?'disabled':''}>${own?'Owned':'Unlock '+esc(fmt(x.cost))}</button></div>`}).join('')}</div>`}
+function buyPay(id){const x=PAY.find(y=>y.id===id);if(!x)return;if(!S.pay)S.pay={piggy:true};if(S.pay[id])return;if(S.money<x.cost){snd.error();toast('Not enough cash for '+x.name,'bad');return}S.money-=x.cost;S.pay[id]=true;snd.buy();toast(x.name+' unlocked! You now keep '+Math.round(x.rate*100)+'% of every payment.','good');if(id==='moon')ach('banker');save();refreshHUD();renderPC()}
+function ach(id){if(!S.ach)S.ach={};if(S.ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;S.ach[id]=Date.now();toast('🏆 Trophy: '+a[1],'good');snd.buy();save()}
+let snoopT=0;
+$('#snoopBtn').onclick=()=>{const c=call;if(!c||c.state!=='live')return;if(c.snoopUsed){toast('You already snooped this caller.');return}c.snoopUsed=true;snd.click();
+  const AL='ABCDEFGHJKLMNPRSTUVWXYZ',seq=[];while(seq.length<4){const ch=AL[rint(0,AL.length-1)];if(!seq.includes(ch))seq.push(ch)}
+  const pool=[...seq];while(pool.length<8){const ch=AL[rint(0,AL.length-1)];if(!pool.includes(ch))pool.push(ch)}pool.sort(()=>Math.random()-0.5);
+  let idx=0,left=8;const box=$('#snoop');box.className='on';box.innerHTML='<div>SNOOP-O-MATIC: tap <b></b> in order · <span class="sn-t">8</span> s</div><div class="sn-g"></div>';box.querySelector('b').textContent=seq.join(' ');const g=box.querySelector('.sn-g');
+  const fin=ok=>{clearInterval(snoopT);box.className='';box.innerHTML='';if(call!==c||c.state!=='live')return;if(ok){c.snooped=true;snd.buy();addMsg('coach','Snoop-O-Matic found: '+c.p.name+' '+c.p.secrets.join(', and ')+'. Bring it up!');ach('hacker')}else{snd.error();addMsg('sys','Firewall! Your snoop failed.')}};
+  pool.forEach(ch=>{const b=document.createElement('button');b.className='btn white';b.textContent=ch;b.onclick=()=>{if(ch===seq[idx]){idx++;b.disabled=true;snd.key();if(idx===seq.length)fin(true)}else fin(false)};g.appendChild(b)});
+  clearInterval(snoopT);snoopT=setInterval(()=>{left--;const t=box.querySelector('.sn-t');if(t)t.textContent=left;if(left<=0)fin(false)},1000)};
+/* hazards */
+let hz=null,nextHz=now()+120000;const baseLight={h:0.72,s:0.62};let hemiL=null;scene.traverse(o=>{if(o.isHemisphereLight)hemiL=o});
+const pigeon=new THREE.Group();pigeon.visible=false;scene.add(pigeon);{sph(0.16,0x9aa5b8,0,0.2,0,pigeon,10).scale.set(1,0.9,1.3);sph(0.1,0x6b7a8f,0,0.36,0.14,pigeon,10);const bk=new THREE.Mesh(new THREE.ConeGeometry(0.03,0.08,6),mat(COL.mus));bk.rotation.x=Math.PI/2;bk.position.set(0,0.35,0.26);pigeon.add(bk);[-1,1].forEach(sx=>{const w=box(0.04,0.03,0.22,0x7f8ea3,sx*0.15,0.2,0,pigeon);w.name='w'})}
+act(pigeon,'Shoo the pigeon (+$10)',()=>{if(!hz||hz.k!=='pigeon')return;S.money+=10;S.earnedToday+=10;S.total+=10;snd.buy();toast('Pigeon shooed! +$10','good');ach('pigeon');endHazard()},()=>!!hz&&hz.k==='pigeon');
+const HZ={virus:{t:60,msg:'VIRUS! Open your computer and close every pop-up!'},drill:{t:30,msg:'FIRE DRILL! Get to reception!'},outage:{t:20,msg:'POWER OUTAGE! The phones are dead.'},inspect:{t:20,msg:'Mr. Bigsby is inspecting! Get to your desk!'},pigeon:{t:30,msg:'A pigeon got into the office! Shoo it!'}};
+function startHazard(k,force){if(hz&&!force)return;if(hz)endHazard(true);if(k==='outage'&&call&&call.state!=='ringing')k='pigeon';hz={k,until:now()+HZ[k].t*1000};$('#hz').classList.add('on');snd.error();toast(HZ[k].msg,'bad');
+  if(k==='virus'){drawMyScreen();hz.pops=6;if($('#pc').classList.contains('on'))showVirus()}
+  if(k==='drill')$('#alarm').classList.add('on');
+  if(k==='inspect')mgrInspect();
+  if(k==='outage'){if(call&&call.state==='ringing'){snd.ringStop();$('#ring').classList.remove('on');call=null}if(hemiL)hemiL.intensity=0.18;sun.intensity=0.12}
+  if(k==='pigeon'){pigeon.visible=true;hz.pt=0;hz.spot=pick([[-2,-2.4],[3,-2.6],[-6,-1.8],[6.5,2.6],[0,3.2]]);pigeon.position.set(hz.spot[0],0,hz.spot[1])}}
+function endHazard(silent){if(!hz)return;const k=hz.k;hz=null;$('#hz').classList.remove('on');$('#alarm').classList.remove('on');$('#virus').classList.remove('on');$('#virus').innerHTML='';pigeon.visible=false;if(hemiL)hemiL.intensity=baseLight.h;sun.intensity=baseLight.s;if(!silent)refreshHUD();drawMyScreen()}
+function failHazard(fine,msg){S.money-=fine;toast(msg+' -'+fmt(fine),'bad');snd.error()}
+function updHazard(dt){if(S.opt.hz===false){if(hz)endHazard(true);return}if(phase!=='work'||S.tut<3)return;if(!hz){if(now()>nextHz&&S.dayT>45&&S.dayT<DAY_LEN-40){nextHz=now()+rnd(100000,170000);startHazard(pick(['virus','drill','outage','inspect','pigeon']))}return}
+  const left=Math.max(0,Math.ceil((hz.until-now())/1000));$('#hz').textContent=HZ[hz.k].msg+' '+left+' s';
+  if(hz.k==='drill'&&P.x<-8&&P.z>2.2){S.money+=10;toast('Safe at reception. Fire marshal approves! +$10','good');ach('drill');endHazard();return}
+  if(hz.k==='pigeon'){hz.pt+=dt;pigeon.rotation.y+=dt*1.5;pigeon.position.y=Math.abs(Math.sin(hz.pt*6))*0.15;pigeon.children.forEach(o=>{if(o.name==='w')o.rotation.z=Math.sin(hz.pt*30)*0.6})}
+  if(left>0)return;const k=hz.k;
+  if(k==='virus')failHazard(25,'The virus wiped your sales notes.');
+  else if(k==='drill')failHazard(30,'You ignored the fire drill. Fined!');
+  else if(k==='inspect'){if(nearDesk()){S.money+=15;toast('Mr. Bigsby saw you hard at work. +$15','good');ach('inspect')}else failHazard(20,'Mr. Bigsby caught you away from your desk.')}
+  else if(k==='pigeon')toast('The pigeon flew off with someone’s sandwich.');
+  else if(k==='outage')toast('Power is back. The phones work again.','good');
+  endHazard()}
+const POPS=['YOU ARE THE 1,000,000th VISITOR! Claim your free goat.','Hot singles in your area want to talk about spreadsheets.','Your computer has 3,000 viruses. Download 3,001 more to fix it.','Congratulations! You won a used napkin!','Mr. Bigsby’s Lucky Lottery: click to lose!','FREE RAM. Only slightly used.','Is your fridge running? Better go catch it!','Download more hamsters to speed up your PC.'];
+function showVirus(){if(!hz||hz.k!=='virus')return;const v=$('#virus');v.classList.add('on');v.innerHTML='';for(let i=0;i<hz.pops;i++){const d=document.createElement('div');d.className='popup';d.style.left=rnd(2,40)+'%';d.style.top=rnd(4,55)+'%';d.innerHTML='<div class="bar"><span>WARNING!!!</span><button aria-label="Close pop-up">X</button></div><p></p>';d.querySelector('p').textContent=pick(POPS);d.querySelector('button').onclick=()=>{d.remove();snd.click();if(hz&&hz.k==='virus'){hz.pops--;if(hz.pops<=0){toast('Virus removed!','good');ach('antivirus');endHazard()}}};v.appendChild(d)}}
+/* paint */
+let pColor='#1d1a2f',pSize=4;
+function initPaint(){const c=$('#pntC');if(!c)return;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);if(S.paint){const im=new Image();im.onload=()=>g.drawImage(im,0,0,c.width,c.height);im.src=S.paint}
+  let down=false,lx=0,ly=0;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+  c.onpointerdown=e=>{down=true;try{c.setPointerCapture(e.pointerId)}catch(err){}[lx,ly]=pos(e);g.fillStyle=pColor;g.beginPath();g.arc(lx,ly,pSize/2,0,7);g.fill()};
+  c.onpointermove=e=>{if(!down)return;const[x,y]=pos(e);g.strokeStyle=pColor;g.lineWidth=pSize;g.lineCap='round';g.beginPath();g.moveTo(lx,ly);g.lineTo(x,y);g.stroke();lx=x;ly=y};
+  c.onpointerup=c.onpointercancel=()=>{down=false}}
+const paintTex=canvasTex(256,160,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h)});
+const frame=new THREE.Group();frame.visible=false;myProps.add(frame);box(0.42,0.3,0.03,0x7a4a2a,-0.62,0.95,0.42,frame);{const pl=new THREE.Mesh(new THREE.PlaneGeometry(0.36,0.24),basic(0xffffff,{map:paintTex}));pl.position.set(-0.62,1.1,0.40);pl.rotation.y=Math.PI;frame.add(pl)}
+function applyPaint(){if(!S.paint){frame.visible=false;return}const im=new Image();im.onload=()=>{const g=paintTex.userData.g;g.drawImage(im,0,0,256,160);paintTex.needsUpdate=true;frame.visible=true};im.src=S.paint}
+function pcAct(a){const k=a.dataset.act;
+  if(k==='pbrush'){pSize=pSize===4?10:pSize===10?20:4;$('#pntSz').textContent=pSize===4?'small':pSize===10?'medium':'big';return true}
+  if(k==='pclear'){const c=$('#pntC');const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);return true}
+  if(k==='phang'){const c=$('#pntC');S.paint=c.toDataURL('image/jpeg',0.7);applyPaint();save();snd.buy();toast('Your masterpiece is hanging at your desk.','good');ach('picasso');return true}
+  if(k==='labadd'){const n=$('#labN').value.trim().slice(0,24),pe=$('#labP').value.trim().slice(0,140),q=$('#labQ').value.trim().slice(0,140);if(!n||!pe){toast('Give your caller a name and a personality.','bad');return true}if(!S.custom)S.custom=[];if(S.custom.length>=20){toast('Caller Lab is full (20).','bad');return true}S.custom.push({name:n,pers:pe,quirk:q||'is very normal, suspiciously normal'});pending=null;save();snd.buy();toast(n+' will start calling soon!','good');ach('scientist');renderPC();return true}
+  if(k==='labdel'){S.custom.splice(+a.dataset.i,1);pending=null;save();renderPC();return true}
+  return false}
+/* photos */
+const photos=[];let snapNext=false;
+function snap(){snapNext=true}
+$('#snapBtn').onclick=()=>{setPause(false);setTimeout(snap,120)};
+addEventListener('keydown',e=>{if(e.code==='KeyP'&&started&&!overlayOpen()&&!(e.target&&e.target.tagName==='INPUT'))snap()});
+/* offices */
+const OFFICE_KEY='coldcallco.office';let activeRoom=null,roomUnsub=null,officeCode='';
+const cleanCode=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20);
+function showOffice(){$('#officeNow').textContent=officeCode?'private office "'+officeCode+'"':'public office';$('#officeBox').style.display=cap.room?'':'none'}
+async function officeJoin(code,quiet){code=cleanCode(code);if(!cap.room)return;for(const r of remotes.values())scene.remove(r.c.g);remotes.clear();peerCount=0;
+  try{await switchRoom(code);officeCode=code;try{localStorage.setItem(OFFICE_KEY,code)}catch(e){}setupRoom();updateOnline();showOffice();if(!quiet)toast(code?'Joined private office "'+code+'"':'Back in the public office','good')}catch(e){toast('Couldn’t join that office.','bad')}}
+$('#officeJoin').onclick=()=>{const c=cleanCode($('#officeIn').value);if(!c){toast('Type a code with letters or numbers.','bad');return}officeJoin(c)};
+$('#officePublic').onclick=()=>officeJoin('');
+
+
+/* ================= the 3-stage call: get to know them, pitch, close ================= */
+$('#prodSel').onchange=e=>{S.sel=e.target.value;save()};
+$('#stageBtn').onclick=()=>{const c=call;if(!c||c.state!=='live')return;snd.click();
+  if(c.stage==='rapport'){const pr=selProduct();c.prod=pr;c.stage='pitch';c.pitchTrust=c.trust;c.rbonus=c.trust>=70?0.2:c.trust>=40?0.1:0;$('#prodSel').disabled=true;
+    c.note='(The player now starts pitching: "'+pr.name+'", list price $'+pr.price+'. Product notes: '+pr.blurb+' Your trust in them is '+c.trust+'/100.) ';
+    addMsg('coach',(c.trust<25?'Bold move pitching to a stranger. They’ll be skeptical! ':c.trust>=70?'Great rapport: +20% bonus if you close! ':c.trust>=40?'Decent rapport: +10% bonus if you close. ':'')+'Pitch time: tell them about '+pr.name+'.');if(!TOUCH)inp.focus()}
+  else if(c.stage==='pitch'){$('#orderProd').textContent=c.prod.name;$('#orderPrice').value=c.prod.price;$('#orderBox').classList.add('on');addMsg('coach','Name your price and send the order. They can agree, haggle or say no.')}
+  updCallUI()};
+$('#orderSend').onclick=()=>{const c=call;if(!c||c.state!=='live'||c.busy||!c.prod)return;const price=Math.max(1,Math.round(+$('#orderPrice').value||c.prod.price));c.orderPrice=price;c.stage='close';snd.key();
+  addMsg('you','Order form: '+c.prod.name+' for '+fmt(price)+'. Shall I put you down for one?');
+  c.msgs.push({role:'user',content:'[STAGE 3: CLOSE] (The player sends you an order: "'+c.prod.name+'" for $'+price+'. Decide now: agree with outcome "sale" and the price you will pay, haggle for less, or refuse.) Player: "Shall I put you down for one at $'+price+'?"\nReply in character, JSON only.'});
+  updCallUI();aiTurn()};
+
+/* ================= computer ================= */
+let pcTab='lead',lastTab='';
+const TABS=[['lead','Catalog',COL.mus],['log','Call log',COL.teal],['money','Finances',0x3fae5a],['staff','Employees',0x8e7cff],['shop','Upgrades',COL.coral],['stats','Stats',0x4aa3ff],['ach','Trophies',0xffd23c],['paint','Paint',0xff8fc7],['photos','Photos',0x9cf2c7],['lab','Caller Lab',0x5a3214]];
+const hex=c=>'#'+c.toString(16).padStart(6,'0');
+function openPC(tab){if(tab)pcTab=tab;unlock();snd.click();$('#pc').classList.add('on');renderPC();if(S.tut===2)setTut(3)}
+function closePC(){$('#pc').classList.remove('on');snd.click()}
+$('#pcClose').onclick=closePC;
+$('#pcTabs').innerHTML=TABS.map(([k,l,c])=>`<button data-tab="${k}"><i style="background:${hex(c)}"></i>${l}</button>`).join('');
+$('#pcTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;pcTab=b.dataset.tab;snd.click();renderPC()});
+$('#pcBody').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b){buy(b.dataset.buy);return}const py=e.target.closest('[data-pay]');if(py){buyPay(py.dataset.pay);return}const sw=e.target.closest('.sw');if(sw){pColor=sw.dataset.c;document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===sw));return}const a=e.target.closest('[data-act]');if(!a)return;if(pcAct(a))return;if(a.dataset.act==='clockout'){if(call){toast('Finish your call first!','bad');return}if(S.tut<6){toast('Finish training first.');return}closePC();endDay()}});
+function renderPC(){if(!$('#pc').classList.contains('on'))return;document.querySelectorAll('#pcTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===pcTab));$('#pcUser').textContent=nick();$('#pcClock').textContent='Day '+S.day+' · '+clockStr();
+  const q=quota(S.day);let h='';
+  if(pcTab==='lead'){const p=ensurePending(),cat=catalog(),nxt=PRODUCTS.slice(8+2*(S.day-1),10+2*(S.day-1));h=`<h2>Product catalog</h2><p class="muted">Every call has 3 steps: <b>get to know them</b> (build trust), <b>pitch</b> a product, then <b>close</b> with an order. More trust before the pitch means a bigger bonus. New products arrive every day.</p><div class="cards">${cat.map(x=>`<div class="card"><b>${x.prem?'★ ':''}${esc(x.name)}</b><span class="pill">List ${esc(fmt(x.price))}</span><p>${esc(x.blurb)}</p></div>`).join('')}${nxt.map(x=>`<div class="card" style="opacity:.5"><b>Coming tomorrow</b><p>${esc(x[0])}</p></div>`).join('')}</div><h3>Next caller</h3>`+
+    (S.up.leads?`<div class="lead"><div class="pname" style="font-size:20px">${esc(p.name)}, ${p.age}</div><p><b>Personality:</b> ${esc(p.arch)}: ${esc(p.desc)}</p><p><b>Quirk:</b> ${esc(p.quirk2||p.quirk)}</p><p><b>Budget:</b> about ${esc(fmt(p.wallet))}${p.rich?' (rich!)':''}</p>${p.returning?'<p><b>Called before</b> on day '+p.returning.day+'.</p>':''}${p.bait?'<p><b style="color:#c2412d">Warning: probably a scambaiter. Hang up fast!</b></p>':''}</div>`:`<p class="muted">Unknown caller. The <b>Lead Database</b> upgrade shows their personality, quirk and budget, and warns you about scambaiters.</p>`)+
+    `<h3>Golden rules</h3><p class="muted">Ask about their life, laugh at their jokes, remember details. Tap <b>Snoop</b> to dig up a secret and bring it up. Don’t pitch too early, and don’t ask for a price above their budget. Never ask for card numbers, passwords or gift cards: callers hang up and complaints cost $15.</p>`}
+  else if(pcTab==='log'){h='<h2>Call log</h2>'+(S.calls.length?`<table class="stack"><thead><tr><th>Day</th><th>Caller</th><th>Product</th><th>Result</th><th>Cash</th></tr></thead><tbody>${S.calls.map(c=>`<tr><td>${c.d}</td><td>${esc(c.n)} <span class="muted">(${esc(c.a)})</span></td><td>${esc(c.pr)}</td><td class="${c.k==='sale'?'res-sale':'res-bad'}">${({sale:'Sold',bail:'Cancelled',hangup:'Hung up',timeout:'Timed out',player:'You hung up'})[c.k]||esc(c.k)}</td><td class="num">${c.amt?esc(fmt(c.amt)):'-'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">No calls yet. Answer your phone when it rings!</p>')}
+  else if(pcTab==='money'){const left=Math.max(0,DAY_LEN-S.dayT),hrs=left/HOUR;h=`<h2>Finances</h2><div class="cards"><div class="card"><span class="lbl">Cash</span><span class="big">${esc(fmt(S.money))}</span></div>
+    <div class="card"><span class="lbl">Today vs quota</span><span class="big">${esc(fmt(S.earnedToday))}</span><div class="qbar"><i style="width:${clamp(S.earnedToday/q*100,0,100)}%"></i></div><p>Quota ${esc(fmt(q))}. Hit it for a ${esc(fmt(q*0.25))} bonus${S.up.corner?' + $100 office bonus':''}.</p></div>
+    <div class="card"><span class="lbl">Time left today</span><span class="big">${hrs.toFixed(1)} h</span><p>Ends at 5:00 PM (${Math.ceil(left/60)} real min).</p></div>
+    <div class="card"><span class="lbl">Tonight's overhead</span><span class="big">${esc(fmt(25+15*S.interns))}</span><p>Rent, coffee, and intern pizza.</p></div>
+    <div class="card"><span class="lbl">Strikes</span><span class="big">${S.strikes} / 3</span><p>Missing quota costs $50 and a strike. Three strikes means a performance review.</p></div>
+    <div class="card"><span class="lbl">Sale bonus right now</span><span class="big">+${Math.round((mult()-1)*100)}%</span><p>From headset, plants and espresso.</p></div></div>
+    <h3>Done for the day?</h3><button class="btn coral" data-act="clockout">Clock out early</button>`}
+  else if(pcTab==='staff'){const live=[...remotes.values()];h=`<h2>Employees</h2><div class="cards">${COWORKERS.map(c=>`<div class="card"><b>${esc(c.n)}</b><p>${esc(c.r)}</p></div>`).join('')}
+    ${Array.from({length:S.interns},(_,i)=>`<div class="card owned"><b>Intern #${i+1}</b><p>Earning $12 per work hour for you.</p></div>`).join('')}</div>
+    <h3>Players on the floor</h3>${live.length?`<div class="cards">${live.map(r=>`<div class="card"><b>${esc(r.name)}</b><p>Lifetime: ${esc(fmt(+r.data.t||0))} · Day ${+r.data.day||1}</p><p>${r.data.c?'On a call right now':'Wandering the office'}</p></div>`).join('')}</div>`:`<p class="muted">${cap.room?'Nobody else is here right now. Send friends your game link and they’ll show up in this office with you.':'Multiplayer needs the Supabase backend connected.'}</p>`}`}
+  else if(pcTab==='shop'){h=payHTML()+`<h2>Upgrades</h2><p class="muted">Cash: <b>${esc(fmt(S.money))}</b>. Every upgrade changes how the game plays.</p><div class="cards">${UPS.map(u=>{const owned=u.multi?S.interns>=u.multi:!!S.up[u.id];const c=upCost(u);const cnt=u.multi?` (${S.interns}/${u.multi})`:'';return `<div class="card${owned?' owned':''}"><b>${esc(u.name)}${cnt}</b><p>${esc(u.desc)}</p><button class="btn${owned?' white':''}" data-buy="${u.id}" ${owned||S.money<c?'disabled':''}>${owned?'Owned':'Buy '+esc(fmt(c))}</button></div>`}).join('')}</div>`}
+  else if(pcTab==='stats'){const r=rankIdx(S.total),nx=RANKS[r+1];const rows=leaderRows();h=`<h2>Stats</h2><div class="cards"><div class="card"><span class="lbl">Rank</span><span class="big" style="font-size:22px">${esc(RANKS[r][1])}</span>${nx?`<div class="qbar"><i style="width:${clamp((S.total-RANKS[r][0])/(nx[0]-RANKS[r][0])*100,0,100)}%"></i></div><p>${esc(fmt(nx[0]-S.total))} more to ${esc(nx[1])}</p>`:'<p>Top of the ladder!</p>'}</div>
+    <div class="card"><span class="lbl">Lifetime earnings</span><span class="big">${esc(fmt(S.total))}</span></div><div class="card"><span class="lbl">Calls / sales</span><span class="big">${S.stats.calls} / ${S.stats.sales}</span><p>Close rate ${S.stats.calls?Math.round(S.stats.sales/S.stats.calls*100):0}%</p></div>
+    <div class="card"><span class="lbl">Biggest sale</span><span class="big">${esc(fmt(S.stats.best))}</span></div><div class="card"><span class="lbl">Hang-ups / complaints</span><span class="big">${S.stats.hangups} / ${S.stats.complaints}</span></div><div class="card"><span class="lbl">Missed calls</span><span class="big">${S.stats.missed}</span></div></div>
+    <h3>Leaderboard</h3><div class="lb"><ol>${rows.map(x=>`<li><span>${esc(x.n)}${x.live&&!x.me?' <span class="pill">on floor</span>':''}</span><b>${esc(fmt(x.t))}</b></li>`).join('')}</ol></div>`}
+
+  else if(pcTab==='ach'){const got=ACH.filter(a=>S.ach&&S.ach[a[0]]).length;h=`<h2>Trophies</h2><p class="muted">${got} of ${ACH.length} unlocked · Runs: ${S.runs||0} · Best run: ${Math.max(S.bestDays||0,S.day-1)} days</p><div class="ach">${ACH.map(a=>`<div class="${S.ach&&S.ach[a[0]]?'got':''}"><b>${S.ach&&S.ach[a[0]]?'🏆 ':''}${esc(a[1])}</b>${esc(a[2])}</div>`).join('')}</div>`}
+  else if(pcTab==='paint'){h=`<h2>Paint</h2><div class="pnt"><canvas id="pntC" width="320" height="200"></canvas><div class="row" id="pntSw">${['#1d1a2f','#ff6b57','#ffc93c','#17b3a3','#4aa3ff','#8e7cff','#3fae5a','#ffffff'].map((c,i)=>`<span class="sw${i===0?' on':''}" data-c="${c}" style="background:${c}"></span>`).join('')}</div><div class="row"><button class="btn white" data-act="pbrush">Brush: <span id="pntSz">small</span></button><button class="btn white" data-act="pclear">Clear</button><button class="btn" data-act="phang">Hang it at my desk</button></div></div>`}
+  else if(pcTab==='photos'){const dl=!window.claude;h=`<h2>Photos</h2><p class="muted">Take photos from the pause menu (or press P). ${dl?'Tap Save to download one.':'Press and hold a photo to save it.'}</p>`+(photos.length?`<div class="photos">${photos.map((ph,i)=>`<figure><img src="${ph.src}" alt="Office photo ${i+1}"><figcaption>${esc(ph.t)}${dl?` · <a href="${ph.src}" download="cold-call-co-photo-${i+1}.jpg">Save</a>`:''}</figcaption></figure>`).join('')}</div>`:'<p>No photos yet.</p>')}
+  else if(pcTab==='lab'){h=`<h2>Caller Lab</h2><p class="muted">Invent your own callers. They’ll randomly phone in alongside the regulars.</p><div class="lab lead"><label for="labN"><b>Name</b></label><input id="labN" maxlength="24" placeholder="Grandma Thunderbolt"><label for="labP"><b>Personality</b></label><input id="labP" maxlength="140" placeholder="a retired pro wrestler who yells everything"><label for="labQ"><b>Quirk</b></label><input id="labQ" maxlength="140" placeholder="is eating soup very loudly the whole call"><button class="btn" data-act="labadd">Add caller</button></div><h3>Your callers (${(S.custom||[]).length}/20)</h3>`+((S.custom||[]).length?`<div class="cards">${S.custom.map((c,i)=>`<div class="card"><b>${esc(c.name)}</b><p>${esc(c.pers)}</p><p class="muted">${esc(c.quirk)}</p><button class="btn white" data-act="labdel" data-i="${i}">Delete</button></div>`).join('')}</div>`:'<p class="muted">None yet.</p>')}
+  $('#pcBody').innerHTML=h;if(pcTab==='paint')initPaint();if(hz&&hz.k==='virus')showVirus();if(lastTab!==pcTab){$('#pcBody').scrollTop=0;lastTab=pcTab}}
+
+/* ================= pause ================= */
+function setPause(on){paused=on;$('#codeBox').style.display=sb?'':'none';$('#codeTxt').textContent=saveCode;$('#codeMsg').textContent='';$('#pause').classList.toggle('on',on);if(on)unlock();$('#sndToggle').textContent=S.opt.sound?'On':'Off';$('#voiceToggle').textContent=S.opt.voice?'On':'Off';$('#hzToggle').textContent=S.opt.hz!==false?'On':'Off';$('#sens').value=S.opt.sens;$('#resetConfirm').style.display='none'}
+$('#helpTxt').innerHTML=TOUCH?'<b>Controls</b><br>Left side: drag to walk<br>Right side: drag to look<br>USE button: interact<br>Pause button: this menu':'<b>Controls</b><br>WASD: move · Shift: run<br>Mouse: look (click screen to grab mouse)<br>E: interact · Esc: pause<br>Click: computer buttons';
+$('#codeCopy').onclick=()=>{const m=$('#codeMsg');try{navigator.clipboard.writeText(saveCode).then(()=>{m.textContent='Copied!'},()=>{m.textContent='Press and hold the code to copy it.'})}catch(e){m.textContent='Press and hold the code to copy it.'}};
+$('#codeLoad').onclick=async()=>{const m=$('#codeMsg');const c=$('#codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(c.length!==15){m.textContent='Codes look like ABCDE-FGHJK-LMNPQ.';return}
+  if(call){m.textContent='Finish your call first.';return}
+  const code=c.match(/.{5}/g).join('-');m.textContent='Loading…';
+  try{const d=await BK.load(code);if(!d||d.v!==1){m.textContent='No save found for that code.';return}
+    S=merge(d);saveCode=code;try{localStorage.setItem(CODE_KEY,code);localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+    pending=null;applyVisuals();refreshHUD();setTut(S.tut);$('#codeTxt').textContent=code;$('#nick').value=S.nick||'';m.textContent='Loaded! Welcome back, '+nick()+'.'}
+  catch(e){m.textContent='Couldn’t reach the save server.'}};
+$('#waveBtn').onclick=()=>{snd.resume();wave()};
+$('#pauseBtn').onclick=()=>{snd.resume();setPause(true)};
+$('#resumeBtn').onclick=()=>setPause(false);
+$('#sndToggle').onclick=()=>{S.opt.sound=!S.opt.sound;snd.setOn(S.opt.sound);setPause(true);save()};
+$('#hzToggle').onclick=()=>{S.opt.hz=S.opt.hz===false;if(S.opt.hz===false&&hz)endHazard(true);if(S.opt.hz)nextHz=now()+rnd(60000,100000);setPause(true);save();toast(S.opt.hz?'Workplace disasters are ON. Good luck.':'Workplace disasters are OFF. Peaceful.')};
+$('#voiceToggle').onclick=()=>{S.opt.voice=!S.opt.voice;if(!S.opt.voice)stopSpeak();setPause(true);save()};
+$('#sens').oninput=e=>{S.opt.sens=+e.target.value;save()};
+$('#resetBtn').onclick=()=>{$('#resetConfirm').style.display='block'};$('#resetNo').onclick=()=>{$('#resetConfirm').style.display='none'};
+$('#resetYes').onclick=()=>{const keep={nick:S.nick,opt:S.opt,custom:S.custom};S=Object.assign(DEF(),keep);pending=null;if(call){snd.ringStop();$('#ring').classList.remove('on');call=null}save();applyVisuals();refreshHUD();setPause(false);P.x=-11.5;P.z=7;setTut(0);toast('Fresh start. Welcome, new hire!')};
+
+/* ================= boot ================= */
+$('#nick').value=S.nick||'';$('#hzBoot').checked=S.opt.hz!==false;
+setDesk(0);applyVisuals();drawClock();drawBoard();
+$('#startBtn').addEventListener('click',async()=>{S.opt.hz=$('#hzBoot').checked;snd.init();snd.resume();const n=$('#nick').value.trim().replace(/\s+/g,' ').slice(0,16);S.nick=n||S.nick||'New Hire';$('#startBtn').disabled=true;$('#bootStatus').textContent='Connecting to the phone lines…';
+  await Promise.race([capsReady,new Promise(r=>setTimeout(r,3500))]);
+  $('#boot').style.display='none';document.body.classList.add('playing');started=true;snd.ambience();
+  if(S.tut===0&&S.calls.length===0){P.x=-11.5;P.z=7;P.yaw=-Math.PI/2+0.35}else{const s=deskOf().seat;P.x=s.x;P.z=s.z-0.6;P.yaw=0}
+  setTut(S.tut);phase='work';nextHz=now()+rnd(90000,140000);applyPaint();if(S.fired){newRun()}{let oc='';try{oc=localStorage.getItem(OFFICE_KEY)||''}catch(e){}if(oc&&cap.room)officeJoin(oc,true)}showOffice();nextRing=S.tut>=3?now()+4000:1e12;refreshHUD();save();sendPresence();
+  if(!TOUCH)toast('Click the office to grab the mouse. Esc to pause.')});
+
+let last=now(),hudT=0,clkT=0,scrT=0,T=0;
+function loop(){requestAnimationFrame(loop);const t=now();let dt=Math.min(0.05,(t-last)/1000);last=t;T+=dt;
+  if(!started){P.yaw+=dt*0.08;camera.position.set(-3,2.4,6);camera.rotation.set(-0.12,P.yaw*0.4-0.2,0);updNPC(dt,T);if(renderer)renderer.render(scene,camera);return}
+  if(!paused){updPlayer(dt);updNPC(dt,T);updRemotes(dt,T);
+    if(S.tut===0&&P.moved>2.5)setTut(1);if(S.tut===1&&nearDesk())setTut(2);
+    if(phase==='work'&&S.tut>=3){S.dayT+=dt;if(S.interns){const e=dt*S.interns*12/HOUR;S.money+=e;S.earnedToday+=e;S.total+=e;internAcc+=e;if(internAcc>25){internAcc=0;checkRanks();save()}}
+      if(now()>nextEv){nextEv=now()+rnd(14000,32000);officeEvent()}updHazard(dt);if(!call&&now()>nextRing&&S.dayT<DAY_LEN-8&&!(hz&&hz.k==='outage'))startRing();
+      if(call&&call.state==='ringing'){const el=(now()-call.ringAt)/1000;{const cid=S.up.leads?call.p.name+' ('+call.p.arch+(call.p.returning?', called before':'')+')':'Unknown caller, '+call.p.town;$('#ringTxt').textContent='Incoming: '+cid+(nearDesk()?'':' \u00b7 get to your desk! ('+Math.max(0,22-Math.floor(el))+' s)')}$('#answerBtn').style.display=nearDesk()?'':'none';const ph=deskOf().ph;ph.rotation.z=Math.sin(T*40)*0.08;deskOf().pl.material.color.set(Math.sin(T*12)>0?0xff2b2b:0x550000);
+        if(el>22){snd.ringStop();$('#ring').classList.remove('on');S.stats.missed++;toast('Missed call from '+call.p.name+'.','bad');call=null;nextRing=now()+rnd(6000,11000);deskOf().ph.rotation.z=0;deskOf().pl.material.color.set(0x550000)}}
+      else{deskOf().ph.rotation.z=0;deskOf().pl.material.color.set(0x550000)}
+      if(call&&call.state==='live'){call.el=(call.el||0)+dt;if(Math.floor(call.el)!==Math.floor(call.el-dt))updCallUI()}
+      if(S.dayT>=DAY_LEN&&!(call&&call.state!=='ringing'))endDay()}
+    if(S.up.corner&&doorOpen<1){doorOpen=Math.min(1,doorOpen+dt*0.8);doorMesh.position.z=6.8+doorOpen*1.5;if(doorOpen>=1)snd.door()}else if(!S.up.corner){doorOpen=0;doorMesh.position.z=6.8}
+    target=overlayOpen()?null:findTarget();const pe=$('#prompt'),ub=$('#useBtn');if(target){pe.style.display='block';pe.innerHTML=(TOUCH?'':'<kbd>E</kbd>')+esc(target.label)}else if(seatedMe){pe.style.display='block';pe.innerHTML=TOUCH?'Tap STAND to get up':'<kbd>Q</kbd>Stand up \u00b7 look at your monitor or phone'}else pe.style.display='none';ub.textContent=target?'USE':seatedMe?'STAND':'USE';$('#cross').classList.toggle('hot',!!target);ub.classList.toggle('hot',!!target);
+    const ringing=call&&call.state==='ringing';ringMk.visible=S.tut===1||ringing;if(ringMk.visible){const s=deskOf().seat;ringMk.position.x=s.x;ringMk.position.z=s.z;ringMk.scale.setScalar(1+Math.sin(T*5)*0.12);ringMk.material.color.set(ringing?0xff6b57:0xffd23c)}}
+  {const d=deskOf(),live=call&&call.state==='live';d.hs.position.y+=((live?0.32:0.085)-d.hs.position.y)*Math.min(1,dt*10);d.hs.rotation.z+=((live?0.7:0)-d.hs.rotation.z)*Math.min(1,dt*10);if(pLamp.visible){const bl=pLamp.getObjectByName('blob');if(bl)bl.position.y=0.86+Math.abs(Math.sin(T*0.6))*0.13}}
+  hudT+=dt;if(hudT>0.2){hudT=0;refreshHUD();callStatus()}clkT+=dt;if(clkT>2){clkT=0;drawClock();updateOnline();if($('#pc').classList.contains('on')&&pcTab!=='shop')$('#pcClock').textContent='Day '+S.day+' · '+clockStr()}scrT+=dt;if(scrT>1.5){scrT=0;drawMyScreen()}
+  presT+=dt;if(presT>0.12){presT=0;sendPresence()}
+  if(renderer){renderer.render(scene,camera);if(snapNext){snapNext=false;try{photos.unshift({src:renderer.domElement.toDataURL('image/jpeg',0.85),t:'Day '+S.day+', '+clockStr()});if(photos.length>12)photos.pop();snd.kaching();toast('Photo saved to the Photos app on your computer.','good');ach('photo')}catch(e){toast('Camera jammed.','bad')}}}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&started){save();if(!overlayOpen())setPause(true)}});
+addEventListener('pagehide',()=>save());
+setInterval(()=>{if(started)save()},20000);
+loop();
+if(window.__CC_TEST__)window.__cc={S:()=>S,P,setPos(x,z){P.x=x;P.z=z},seat:()=>deskOf().seat,startRing,answer,openPC,endDay,call:()=>call,buy,remotes,setDesk,myDesk:()=>myDesk,setTut,sitDown,standUp,seated:()=>seatedMe,officeEvent,mgr,bubbles,wave,startHazard,hz:()=>hz,officeJoin,photos,snap};
+}
+</script>
+</body></html>
